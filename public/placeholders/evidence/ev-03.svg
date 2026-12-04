@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#080A0B"/>
+  <rect x="24" y="24" width="912" height="492" stroke="#D9DEDA" stroke-opacity="0.16"/>
+  <circle cx="480" cy="270" r="145" stroke="#D9DEDA" stroke-opacity="0.18"/>
+  <ellipse cx="480" cy="270" rx="145" ry="48" stroke="#D9DEDA" stroke-opacity="0.12"/>
+  <line x1="160" y1="270" x2="800" y2="270" stroke="#D9DEDA" stroke-opacity="0.1"/>
+  <path d="M220 140 L480 270 L740 165" stroke="#829D88" stroke-opacity="0.6" stroke-dasharray="5 5"/>
+  <circle cx="480" cy="270" r="8" fill="#829D88"/>
+  <circle cx="480" cy="270" r="24" stroke="#829D88" stroke-opacity="0.45"/>
+  <text x="44" y="64" fill="#829D88" font-family="monospace" font-size="13" letter-spacing="3">EV-01C // PHASE INVERSION TRIANGULATION</text>
+  <text x="44" y="486" fill="#D9DEDA" fill-opacity="0.6" font-family="monospace" font-size="12" letter-spacing="2">VECTOR: TERRESTRIAL RETURN · ZERO DEEP-SPACE PARALLAX</text>
+</svg>

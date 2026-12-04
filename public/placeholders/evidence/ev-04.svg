@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#080A0B"/>
+  <rect x="24" y="24" width="912" height="492" stroke="#D9DEDA" stroke-opacity="0.16"/>
+  <rect x="110" y="110" width="740" height="320" fill="#14191B" stroke="#D9DEDA" stroke-opacity="0.24"/>
+  <text x="145" y="165" fill="#829D88" font-family="monospace" font-size="14" letter-spacing="2">HEADER // QUARANTINED PACKET 0x2026A4</text>
+  <line x1="145" y1="185" x2="815" y2="185" stroke="#D9DEDA" stroke-opacity="0.14"/>
+  <text x="145" y="228" fill="#D9DEDA" font-family="monospace" font-size="15">ORIGIN_EPOCH  : 2026-10-14T03:17:09Z  [ERROR: -100 YRS]</text>
+  <text x="145" y="264" fill="#D9DEDA" font-family="monospace" font-size="15">TARGET_EPOCH  : 2126-10-14T03:17:09Z</text>
+  <text x="145" y="300" fill="#D9DEDA" font-family="monospace" font-size="15">ADDRESSEE     : TO THE PEOPLE OF 2026</text>
+  <text x="145" y="336" fill="#829D88" font-family="monospace" font-size="15">ARCHIVE_FLAG  : TEMPORAL INTEGRITY VIOLATION // IMPOSSIBLE</text>
+  <text x="44" y="486" fill="#D9DEDA" fill-opacity="0.6" font-family="monospace" font-size="12" letter-spacing="2">EV-01D // ARCHIVE QUARANTINE LOG · OPERATOR: A. THORNE</text>
+</svg>

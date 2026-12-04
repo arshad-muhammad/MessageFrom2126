@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#080A0B"/>
+  <rect x="24" y="24" width="912" height="492" stroke="#D9DEDA" stroke-opacity="0.16"/>
+  <path d="M24 90 H936 M24 450 H936 M240 90 V450 M720 90 V450" stroke="#D9DEDA" stroke-opacity="0.08"/>
+  <circle cx="480" cy="270" r="130" stroke="#829D88" stroke-opacity="0.35" stroke-dasharray="4 6"/>
+  <circle cx="480" cy="270" r="78" stroke="#D9DEDA" stroke-opacity="0.22"/>
+  <path d="M380 350 Q480 180 580 350" stroke="#D9DEDA" stroke-opacity="0.65" stroke-width="1.5"/>
+  <line x1="480" y1="265" x2="480" y2="170" stroke="#829D88" stroke-width="1.5"/>
+  <circle cx="480" cy="170" r="4" fill="#829D88"/>
+  <text x="44" y="64" fill="#829D88" font-family="monospace" font-size="13" letter-spacing="3">EV-01A // STATION NINE ARRAY · RECEIVER 04</text>
+  <text x="44" y="486" fill="#D9DEDA" fill-opacity="0.6" font-family="monospace" font-size="12" letter-spacing="2">ELEVATION +14.2° · SUB-LEVEL TELEMETRY CAPTURE · 2126.10.14</text>
+</svg>
