@@ -63,6 +63,10 @@ export const metadata: Metadata = {
   title: "A MESSAGE FROM 2126",
   description:
     "A speculative scientific archive documenting an anomalous transmission addressed from 2126 to 2026.",
+    icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({
