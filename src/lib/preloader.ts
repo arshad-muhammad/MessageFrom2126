@@ -1,7 +1,7 @@
 "use client";
 
-import { CHAPTERS, PROJECT_META } from "./chapters";
-import { setPreloadedFrames, setPreloadedMediaUrl } from "./media-cache";
+import { CHAPTERS, PROJECT_META, SCENE_MEDIA } from "./chapters";
+import { getPreloadedFrames, setPreloadedFrames } from "./media-cache";
 import { parseWebVtt, type SubtitleCue } from "./subtitles";
 import { extractVideoFrames } from "./video-frames";
 
@@ -19,64 +19,52 @@ export interface PreloadResult {
   verifiedAssets: string[];
 }
 
-async function fetchWithProgress(
-  url: string,
-  onChunk: (loaded: number, total: number) => void
-): Promise<Uint8Array> {
+async function fetchBytes(url: string): Promise<Uint8Array> {
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`Failed to fetch ${url}: ${response.status}`);
   }
-
-  const contentLengthHeader = response.headers.get("content-length");
-  const total = contentLengthHeader ? Number(contentLengthHeader) : 0;
-
-  if (!response.body) {
-    const buf = new Uint8Array(await response.arrayBuffer());
-    onChunk(buf.byteLength, buf.byteLength);
-    return buf;
-  }
-
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let loaded = 0;
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) {
-      chunks.push(value);
-      loaded += value.byteLength;
-      onChunk(loaded, total || loaded);
-    }
-  }
-
-  const combined = new Uint8Array(loaded);
-  let offset = 0;
-  for (const chunk of chunks) {
-    combined.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return combined;
+  return new Uint8Array(await response.arrayBuffer());
 }
 
-function decodeImage(url: string): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof Image === "undefined") {
-      resolve();
-      return;
-    }
-    const img = new window.Image();
-    img.onload = () => {
-      if (typeof img.decode === "function") {
-        img.decode().then(resolve).catch(resolve);
-      } else {
-        resolve();
+let extractionPromise: Promise<void> | null = null;
+const frameListeners = new Set<(url: string) => void>();
+
+export function subscribeFramesReady(cb: (url: string) => void): () => void {
+  frameListeners.add(cb);
+  return () => frameListeners.delete(cb);
+}
+
+/**
+ * Extracts Scene 2 then Scene 3 sequentially (one decoder at a time)
+ * with 96 dense frames each so scrolling never stutters or fights for hardware decode.
+ */
+export function warmSceneVideoFramesInBackground(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (extractionPromise) return extractionPromise;
+
+  extractionPromise = (async () => {
+    const queue: { url: string; count: number }[] = [
+      { url: SCENE_MEDIA.observatoryVideo, count: 96 },
+      { url: SCENE_MEDIA.monitoringRoomVideo, count: 96 },
+    ];
+
+    for (const item of queue) {
+      const existing = getPreloadedFrames(item.url);
+      if (existing && existing.length > 0) {
+        for (const cb of frameListeners) cb(item.url);
+        continue;
       }
-    };
-    img.onerror = () => resolve();
-    img.src = url;
-  });
+
+      const frames = await extractVideoFrames(item.url, item.count, () => {});
+      if (frames.length > 0) {
+        setPreloadedFrames(item.url, frames);
+        for (const cb of frameListeners) cb(item.url);
+      }
+    }
+  })();
+
+  return extractionPromise;
 }
 
 export async function runRealPreload(
@@ -84,37 +72,30 @@ export async function runRealPreload(
 ): Promise<PreloadResult> {
   const cuesByUrl: Record<string, SubtitleCue[]> = {};
   const verifiedAssets: string[] = [];
-
-  const opening = CHAPTERS[0];
-  const posterUrl = opening.media.poster;
-  const videoUrl = opening.media.videoDesktop;
-  const vttUrl = opening.audio.narration?.subtitlesVtt;
+  const vttUrl = CHAPTERS[0].audio.narration?.subtitlesVtt;
 
   let totalLoadedBytes = 0;
-  let estimatedTotalBytes = 4096;
 
   const emit = (ratio: number, stageLabel: string, done = false) => {
     onProgress({
       ratio: Math.max(0, Math.min(1, ratio)),
       stageLabel,
       loadedBytes: totalLoadedBytes,
-      totalBytes: Math.max(totalLoadedBytes, estimatedTotalBytes),
+      totalBytes: Math.max(totalLoadedBytes, 64 * 1024),
       done,
     });
   };
 
-  emit(0.05, PROJECT_META.boot.stages.init);
+  emit(0.12, PROJECT_META.boot.stages.init);
 
-  // 1. Preload boot transition glitch SFX early so it is ready well before 85%
+  // Start sequential background extraction immediately
+  void warmSceneVideoFramesInBackground();
+
+  // 1. Preload boot glitch SFX
   let glitchAudioBytes: ArrayBuffer | undefined;
   try {
-    emit(0.1, PROJECT_META.boot.stages.init);
-    const sfxBytes = await fetchWithProgress(
-      PROJECT_META.boot.glitchSfx,
-      (loaded) => {
-        totalLoadedBytes += loaded;
-      }
-    );
+    const sfxBytes = await fetchBytes(PROJECT_META.boot.glitchSfx);
+    totalLoadedBytes += sfxBytes.byteLength;
     glitchAudioBytes = sfxBytes.buffer.slice(
       sfxBytes.byteOffset,
       sfxBytes.byteOffset + sfxBytes.byteLength
@@ -124,53 +105,21 @@ export async function runRealPreload(
     // Non-fatal fallback
   }
 
-  // 2. Wait for DOM & Fonts
+  emit(0.45, PROJECT_META.boot.stages.fonts);
+
   if (typeof document !== "undefined" && document.fonts) {
-    emit(0.22, PROJECT_META.boot.stages.fonts);
-    await document.fonts.ready.catch(() => undefined);
+    await Promise.race([
+      document.fonts.ready.catch(() => undefined),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 650)),
+    ]);
   }
-  emit(0.36, PROJECT_META.boot.stages.fonts);
 
-  // 3. Stream & decode Opening background video into GPU ImageBitmap frames for zero-lag scroll
-  if (videoUrl) {
-    try {
-      emit(0.36, PROJECT_META.boot.stages.poster);
-      const videoBytes = await fetchWithProgress(videoUrl, (loaded, total) => {
-        const subRatio = total > 0 ? Math.min(1, loaded / total) : 0.65;
-        estimatedTotalBytes = Math.max(estimatedTotalBytes, loaded + 4096);
-        emit(0.36 + subRatio * 0.16, PROJECT_META.boot.stages.poster);
-      });
-      totalLoadedBytes += videoBytes.byteLength;
-      const blob = new Blob([videoBytes.buffer as ArrayBuffer], {
-        type: "video/mp4",
-      });
-      const blobUrl = URL.createObjectURL(blob);
-      setPreloadedMediaUrl(videoUrl, blobUrl);
-      verifiedAssets.push(`${videoUrl} (${videoBytes.byteLength} B)`);
+  emit(0.72, PROJECT_META.boot.stages.poster);
 
-      emit(0.54, PROJECT_META.boot.stages.frames);
-      const frames = await extractVideoFrames(blobUrl, 72, (done, total) => {
-        const frameRatio = total > 0 ? done / total : 1;
-        emit(0.54 + frameRatio * 0.34, PROJECT_META.boot.stages.frames);
-      });
-      if (frames.length > 0) {
-        setPreloadedFrames(videoUrl, frames);
-        verifiedAssets.push(`${videoUrl} (${frames.length} frames decoded)`);
-      }
-    } catch {
-      // Fallback to streaming URL if preload fails
-    }
-  }
-  await decodeImage(posterUrl).catch(() => undefined);
-  emit(0.9, PROJECT_META.boot.stages.frames);
-
-  // 4. Stream & parse WebVTT subtitles
   if (vttUrl) {
     try {
-      emit(0.92, PROJECT_META.boot.stages.subtitles);
-      const vttBytes = await fetchWithProgress(vttUrl, (loaded) => {
-        totalLoadedBytes += loaded;
-      });
+      const vttBytes = await fetchBytes(vttUrl);
+      totalLoadedBytes += vttBytes.byteLength;
       const text = new TextDecoder().decode(vttBytes);
       cuesByUrl[vttUrl] = parseWebVtt(text);
       verifiedAssets.push(`${vttUrl} (${cuesByUrl[vttUrl].length} cues)`);
@@ -178,13 +127,13 @@ export async function runRealPreload(
       // Non-fatal fallback
     }
   }
-  emit(0.96, PROJECT_META.boot.stages.audio);
 
-  // 5. Verify document readiness
+  emit(0.9, PROJECT_META.boot.stages.audio);
+
   if (typeof document !== "undefined" && document.readyState !== "complete") {
     await new Promise<void>((resolve) => {
       window.addEventListener("load", () => resolve(), { once: true });
-      window.setTimeout(resolve, 1500);
+      window.setTimeout(resolve, 400);
     });
   }
 

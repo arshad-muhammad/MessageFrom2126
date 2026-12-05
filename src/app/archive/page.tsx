@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import React from "react";
-import { ArchiveRibbonScene } from "@/scenes/ArchiveRibbonScene";
+import { SilkArchiveScene } from "@/scenes/SilkArchiveScene";
 
 export const metadata: Metadata = {
-  title: "A MESSAGE FROM 2126 — Archive",
+  title: "A MESSAGE FROM 2126 — Silk Room Archive",
   description:
-    "Explore the 2126 Transmission Archive where live video records sweep through space before landing in an interactive grid.",
+    "Interactive Station Nine 2126 Silk Room 3D corridor showcasing featured messages, future discoveries, and the story behind the transmission.",
 };
 
 export default function ArchivePage() {
-  return <ArchiveRibbonScene />;
+  return <SilkArchiveScene />;
 }

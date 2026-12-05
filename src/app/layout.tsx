@@ -11,6 +11,7 @@ import React from "react";
 import { AudioController } from "@/components/audio/AudioController";
 import { SubtitleBar } from "@/components/audio/SubtitleBar";
 import { ExperienceProvider } from "@/components/interface/ExperienceProvider";
+import { GlobalSignalGlitch } from "@/components/interface/GlobalSignalGlitch";
 import { ModeSwitch } from "@/components/interface/ModeSwitch";
 import { TopBar } from "@/components/interface/TopBar";
 import { ChapterRail } from "@/components/navigation/ChapterRail";
@@ -52,7 +53,7 @@ const crtSerif = PT_Serif({
 
 const openingSerif = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300", "400"],
+  weight: ["300", "400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-opening-serif",
   display: "swap",
@@ -77,6 +78,7 @@ export default function RootLayout({
       <body className="bg-[var(--color-void)] font-body text-[var(--color-text)] antialiased">
         <ExperienceProvider>
           <div className="archive-grain" aria-hidden="true" />
+          <GlobalSignalGlitch />
           <TopBar />
           <ChapterRail />
           <main>{children}</main>

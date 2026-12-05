@@ -1,0 +1,599 @@
+.ex-root {
+  --ex-dark: #08090c;
+  --ex-stage: #0f131b;
+  --ex-ink: #ecebe4;
+  --ex-sage: #9bb7ad;
+  --ex-serif: var(--font-opening-serif), Georgia, serif;
+  --ex-label: var(--font-mono), ui-monospace, monospace;
+  --ex-mono: var(--font-mono), ui-monospace, monospace;
+  --u: min(calc(100vw / 1440), calc(100vh / 900));
+
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--ex-dark);
+  color: var(--ex-ink);
+  overflow-x: clip;
+  z-index: 40;
+  animation: ex-fade-in 0.7s ease forwards;
+}
+
+@keyframes ex-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ex-signal-jitter {
+  0% { transform: translate3d(0, 0, 0); filter: contrast(1); }
+  25% { transform: translate3d(-5px, 0, 0) skewX(-0.8deg); filter: contrast(1.4); }
+  55% { transform: translate3d(6px, -1px, 0) skewX(1deg); filter: contrast(1.5) brightness(1.1); }
+  100% { transform: translate3d(0, 0, 0); filter: contrast(1); }
+}
+
+.ex-glitch-active {
+  animation: ex-signal-jitter 220ms steps(2, end) forwards;
+}
+
+.ex-lbl {
+  font-family: var(--ex-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: max(11px, calc(11.5 * var(--u)));
+}
+
+/* Section 1 (Arrival Stage): Full 100vh Clear Introduction at y=0 */
+.ex-intro {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 42%, #11151d 0%, var(--ex-dark) 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ex-intro-kicker {
+  color: var(--ex-sage);
+  margin-bottom: calc(20 * var(--u));
+}
+
+.ex-intro-title {
+  margin: 0;
+  max-width: calc(840 * var(--u));
+  font-family: var(--ex-serif);
+  font-weight: 600;
+  font-size: clamp(34px, calc(64 * var(--u)), 76px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--ex-ink);
+}
+
+.ex-intro-desc {
+  margin: calc(22 * var(--u)) 0 0;
+  max-width: 540px;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: max(15px, calc(17.5 * var(--u)));
+  line-height: 1.6;
+  color: rgba(236, 235, 228, 0.72);
+}
+
+.ex-intro-scroll {
+  position: absolute;
+  bottom: calc(36 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--ex-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(236, 235, 228, 0.55);
+}
+
+.ex-intro-back {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  z-index: 45;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(236, 235, 228, 0.35);
+  padding: 4px 0;
+  color: rgba(236, 235, 228, 0.78);
+  font-family: var(--ex-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.ex-intro-back:hover {
+  color: var(--ex-ink);
+  border-color: var(--ex-ink);
+}
+
+/* Section 2: Prologue */
+.ex-prologue {
+  position: relative;
+  width: 100%;
+  height: 118vh;
+  background: var(--ex-dark);
+  overflow: hidden;
+  z-index: 3;
+}
+
+.ex-prologue-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.ex-quote-box {
+  position: absolute;
+  right: calc(52 * var(--u));
+  top: calc(110 * var(--u));
+  width: calc(600 * var(--u));
+  text-align: right;
+  z-index: 2;
+}
+
+.ex-quote {
+  margin: 0;
+  font-family: var(--ex-serif);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: calc(45 * var(--u));
+  line-height: 1.03;
+  letter-spacing: -0.005em;
+  color: var(--ex-ink);
+}
+
+.ex-quote-char {
+  display: inline;
+  opacity: 0.12;
+  will-change: opacity;
+}
+
+.ex-dots-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(30 * var(--u));
+  z-index: 2;
+  white-space: nowrap;
+  color: rgba(236, 235, 228, 0.72);
+}
+
+.ex-dots-label::before,
+.ex-dots-label::after {
+  content: "• • •";
+  display: inline-block;
+  margin: 0 calc(14 * var(--u));
+  opacity: 0.5;
+}
+
+/* Slat Band Strip */
+.ex-band-strip {
+  position: relative;
+  width: 100%;
+  height: 26vh;
+  background: var(--ex-dark);
+  overflow: hidden;
+  z-index: 3;
+}
+
+.ex-band-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Section 3: What Starts In 2026 */
+.ex-why {
+  position: relative;
+  width: 100%;
+  height: 300vh;
+  background: var(--ex-stage);
+  z-index: 4;
+}
+
+.ex-why-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ex-stage);
+}
+
+.ex-why-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ex-why-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1440 * var(--u));
+  height: calc(790 * var(--u));
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ex-why-title-block {
+  position: absolute;
+  left: calc(195 * var(--u));
+  top: calc(390 * var(--u));
+  transform-origin: 40% 60%;
+  pointer-events: none;
+}
+
+.ex-why-kicker {
+  position: relative;
+  display: inline-block;
+  margin-left: calc(118 * var(--u));
+  color: rgba(236, 235, 228, 0.65);
+}
+
+.ex-why-kicker::before,
+.ex-why-kicker::after {
+  content: "• • •";
+  display: inline-block;
+  margin: 0 calc(12 * var(--u));
+  opacity: 0.5;
+}
+
+.ex-why-h2 {
+  margin: calc(28 * var(--u)) 0 0;
+  font-family: var(--ex-serif);
+  font-weight: 600;
+  font-size: calc(88 * var(--u));
+  line-height: 0.76;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  color: var(--ex-ink);
+}
+
+.ex-why-line2 {
+  display: block;
+  margin-left: calc(104 * var(--u));
+}
+
+/* Pure Visual Implementation Cards (Minimal Arrow + Title) */
+.ex-card {
+  position: absolute;
+  pointer-events: auto;
+  display: block;
+  border-radius: calc(4 * var(--u));
+  border: 1px solid rgba(236, 235, 228, 0.14);
+  background-color: #0b0e14;
+  background-size: 204% 204%;
+  box-shadow: 0 calc(12 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ex-ink);
+  transition: border-color 0.25s ease;
+}
+
+.ex-card:hover {
+  border-color: rgba(236, 235, 228, 0.45);
+}
+
+.ex-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(7, 9, 13, 0.78) 0%, transparent 55%);
+  padding: calc(16 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.ex-card-title {
+  margin: 0;
+  font-family: var(--ex-serif);
+  font-weight: 500;
+  font-size: max(16px, calc(19 * var(--u)));
+  letter-spacing: 0.01em;
+  color: var(--ex-ink);
+}
+
+.ex-card-arrow {
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(236, 235, 228, 0.85);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.ex-card:hover .ex-card-arrow {
+  transform: scale(1.06);
+  background: var(--ex-ink);
+  color: var(--ex-dark);
+}
+
+.ex-card-1 {
+  left: calc(628 * var(--u));
+  top: calc(93 * var(--u));
+  width: calc(408 * var(--u));
+  height: calc(275 * var(--u));
+  background-position: 1% 1%;
+  z-index: 3;
+}
+
+.ex-card-2 {
+  left: calc(1050 * var(--u));
+  top: calc(143 * var(--u));
+  width: calc(275 * var(--u));
+  height: calc(182 * var(--u));
+  background-position: 99% 1%;
+  z-index: 2;
+}
+
+.ex-card-3 {
+  left: calc(964 * var(--u));
+  top: calc(340 * var(--u));
+  width: calc(409 * var(--u));
+  height: calc(203 * var(--u));
+  background-position: 1% 99%;
+  z-index: 2;
+}
+
+/* Minimal Action Modal */
+.ex-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 6, 9, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.ex-modal-panel {
+  max-width: 580px;
+  width: 100%;
+  background: #0b0d12;
+  border: 1px solid rgba(236, 235, 228, 0.16);
+  padding: 36px;
+  color: var(--ex-ink);
+}
+
+/* Clean Animated Monumental Footer */
+.ex-footer {
+  position: relative;
+  overflow: hidden;
+  padding: 88px 48px 50px;
+  background: #06070a;
+  border-top: 1px solid rgba(236, 235, 228, 0.1);
+  z-index: 5;
+}
+
+.ex-footer-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 140px;
+  pointer-events: none;
+  opacity: 0.42;
+}
+
+.ex-footer-wave-path {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: ex-wave-trace 6s ease-in-out infinite alternate;
+}
+
+@keyframes ex-wave-trace {
+  0% { stroke-dashoffset: 1200; opacity: 0.25; }
+  100% { stroke-dashoffset: 0; opacity: 0.85; }
+}
+
+.ex-footer-inner {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.ex-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(236, 235, 228, 0.1);
+}
+
+.ex-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ex-footer-link {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(236, 235, 228, 0.35);
+  padding: 4px 0;
+  color: var(--ex-ink);
+  font-family: var(--ex-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.ex-footer-link:hover {
+  opacity: 0.72;
+  border-color: var(--ex-ink);
+}
+
+.ex-footer-wordmark {
+  margin: 44px 0 28px;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(48px, 10.5vw, 162px);
+  line-height: 0.88;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    90deg,
+    rgba(236, 235, 228, 0.28) 0%,
+    rgba(236, 235, 228, 0.96) 45%,
+    rgba(155, 183, 173, 0.9) 62%,
+    rgba(236, 235, 228, 0.28) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ex-shimmer 9s linear infinite;
+}
+
+@keyframes ex-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: -120% 50%; }
+}
+
+.ex-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--ex-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(236, 235, 228, 0.5);
+}
+
+@media (max-width: 991px) {
+  .ex-root {
+    --u: calc(100vw / 390);
+  }
+
+  .ex-prologue {
+    height: auto;
+    min-height: 92vh;
+    padding: calc(70 * var(--u)) 20px calc(290 * var(--u));
+  }
+
+  .ex-quote-box {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: 100%;
+    text-align: left;
+  }
+
+  .ex-quote {
+    font-size: max(24px, calc(25 * var(--u)));
+  }
+
+  .ex-band-strip {
+    height: 16vh;
+  }
+
+  .ex-why {
+    height: auto;
+  }
+
+  .ex-why-sticky {
+    position: relative;
+    height: auto;
+    padding: 56px 20px 80px;
+  }
+
+  .ex-why-frame {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .ex-why-title-block {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none !important;
+  }
+
+  .ex-why-kicker {
+    margin-left: 0;
+  }
+
+  .ex-why-h2 {
+    font-size: 46px;
+  }
+
+  .ex-why-line2 {
+    margin-left: 0;
+  }
+
+  .ex-card {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 3 / 2;
+  }
+
+  .ex-card-2 {
+    width: 78% !important;
+    align-self: flex-end;
+  }
+
+  .ex-footer {
+    padding: 64px 20px 40px;
+  }
+}
+
+@media (max-width: 991px) and (orientation: landscape) {
+  .ex-root {
+    --u: calc(100vh / 390);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-root *,
+  .ex-root *::before,
+  .ex-root *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .ex-quote-char {
+    opacity: 1 !important;
+  }
+}

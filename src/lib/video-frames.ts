@@ -23,7 +23,7 @@ export async function extractVideoFrames(
     await new Promise<void>((resolve, reject) => {
       const timeout = window.setTimeout(
         () => reject(new Error("Video metadata timeout")),
-        8000
+        10000
       );
       const onLoaded = () => {
         window.clearTimeout(timeout);
@@ -45,10 +45,13 @@ export async function extractVideoFrames(
 
   const duration = Number.isFinite(video.duration) ? video.duration : 0;
   if (duration <= 0 || video.videoWidth <= 0 || video.videoHeight <= 0) {
+    video.removeAttribute("src");
+    video.load();
     return [];
   }
 
-  const maxWidth = 1280;
+  // 960px keeps decode fast & memory lean while staying sharp full-bleed
+  const maxWidth = 960;
   const scale = Math.min(1, maxWidth / video.videoWidth);
   const width = Math.max(2, Math.round(video.videoWidth * scale));
   const height = Math.max(2, Math.round(video.videoHeight * scale));
@@ -75,7 +78,7 @@ export async function extractVideoFrames(
         settled = true;
         resolve();
       };
-      const guard = window.setTimeout(done, 450);
+      const guard = window.setTimeout(done, 400);
       video.addEventListener(
         "seeked",
         () => {

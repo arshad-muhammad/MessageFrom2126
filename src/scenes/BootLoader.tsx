@@ -17,10 +17,10 @@ interface BootLoaderProps {
 function getStageForRatio(ratio: number, preloadDone: boolean): string {
   const { stages } = PROJECT_META.boot;
   if (preloadDone && ratio >= 0.999) return stages.ready;
-  if (ratio < 0.14) return stages.init;
-  if (ratio < 0.36) return stages.fonts;
-  if (ratio < 0.54) return stages.poster;
-  if (ratio < 0.9) return stages.frames;
+  if (ratio < 0.18) return stages.init;
+  if (ratio < 0.42) return stages.fonts;
+  if (ratio < 0.68) return stages.poster;
+  if (ratio < 0.86) return stages.frames;
   if (ratio < 0.95) return stages.subtitles;
   return stages.audio;
 }
@@ -44,7 +44,8 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
     let rafId = 0;
     const timeouts: number[] = [];
     const reduced = prefersReducedMotion();
-    const maxStepPerSec = reduced ? 10 : 0.22;
+    // Smooth ~2.1s CRT boot (not too long, lets glitch SFX land cleanly)
+    const maxStepPerSec = reduced ? 10 : 0.48;
     let lastTs = performance.now();
     let currentDisplay = 0;
 
@@ -76,7 +77,7 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
           timeouts.push(
             window.setTimeout(() => {
               if (active) onComplete();
-            }, 430)
+            }, 440)
           );
         }, 360)
       );
@@ -110,7 +111,7 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
         setDisplayRatio(currentDisplay);
       }
 
-      if (!reduced && !glitchSfxFiredRef.current && currentDisplay >= 0.85) {
+      if (!reduced && !glitchSfxFiredRef.current && currentDisplay >= 0.82) {
         glitchSfxFiredRef.current = true;
         void manager.playBootGlitchSfx();
       }
@@ -120,7 +121,7 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
         timeouts.push(
           window.setTimeout(() => {
             startExitSequence();
-          }, reduced ? 20 : 280)
+          }, reduced ? 20 : 220)
         );
         return;
       }
@@ -143,7 +144,7 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
   const percent = Math.round(displayRatio * 100);
   const stageLabel =
     exitPhase === "sync"
-      ? "SIGNAL HANDOFF // SYNCING"
+      ? "SIGNAL HANDOFF · SYNCING"
       : getStageForRatio(displayRatio, preloadDone);
 
   const tubeExitClass =
@@ -157,14 +158,13 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
     <section
       aria-label="Archive terminal loading"
       aria-busy={percent < 100}
-      className="fixed inset-0 z-50 overflow-hidden bg-[#040406] p-4 sm:p-6 md:p-8"
+      className="fixed inset-0 z-50 overflow-hidden bg-[#000000] p-4 sm:p-6 md:p-8"
     >
-      {/* CRT Phosphor Tube Container with balanced outer bezel gap */}
+      {/* CRT Phosphor Tube Container */}
       <div className="relative h-full w-full overflow-hidden">
         <div
           className={`crt-viewport relative flex h-full w-full flex-col justify-between overflow-hidden px-8 py-12 sm:px-16 sm:py-14 md:px-24 md:py-16 ${tubeExitClass}`}
         >
-          {/* Analog Noise, Scanlines, and Glitch Tear Band */}
           <div
             className="crt-noise pointer-events-none absolute inset-0 z-20"
             aria-hidden="true"
@@ -178,7 +178,6 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
             aria-hidden="true"
           />
 
-          {/* Extra RGB horizontal glitch slice bursts during exit sync-loss */}
           {exitPhase === "sync" && (
             <>
               <div
@@ -196,7 +195,7 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
             </>
           )}
 
-          {/* Top Row: Striped Earth / Signal Globe + Bold Italic Wordmark */}
+          {/* Top Row: Striped Globe + Wordmark */}
           <div className="crt-glitch-flicker relative z-10 mx-auto flex w-full max-w-4xl items-center justify-center gap-6 pt-2 sm:gap-12">
             <svg
               viewBox="0 0 120 76"
@@ -230,7 +229,7 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
             </h1>
           </div>
 
-          {/* Middle Section: Website Identity + Working 24-Block Segmented Bar */}
+          {/* Middle Section: Identity + 24-Block Segmented Bar */}
           <div className="crt-glitch-flicker relative z-10 my-auto flex flex-col items-center text-center">
             <div className="crt-phosphor space-y-1 font-mono text-xs tracking-[0.08em] sm:text-sm md:text-base">
               <p>{PROJECT_META.boot.headline}</p>
@@ -271,12 +270,11 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
             </div>
           </div>
 
-          {/* Bottom Line: Website Attribution / Fiction Notice */}
+          {/* Bottom Line */}
           <p className="crt-phosphor relative z-10 text-center font-mono text-[10px] tracking-[0.06em] !text-[#D8C98A]/95 sm:text-xs">
             {PROJECT_META.boot.footer}
           </p>
 
-          {/* Subtle warm-dark edge vignette */}
           <div
             className="pointer-events-none absolute inset-0 z-20"
             style={{
@@ -295,7 +293,7 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
           aria-hidden="true"
         >
           <path
-            fill="#040406"
+            fill="#000000"
             fillRule="evenodd"
             d={`M0 0 H1000 V1000 H0 Z ${CRT_TUBE_PATH}`}
           />

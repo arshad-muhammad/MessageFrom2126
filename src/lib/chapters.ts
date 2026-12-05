@@ -61,29 +61,47 @@ export interface ChapterConfig {
   audio: ChapterAudioConfig;
 }
 
+export const SCENE_MEDIA = {
+  /**
+   * Drop your generated Scene 3 video (dark 2026 monitoring room, CRT flickering
+   * with green-blue waveform, distant researcher silhouettes) at:
+   *   public/bg-vdos/scene-3-monitoring.mp4
+   * Falls back cleanly to your existing facility video if not present yet.
+   */
+  monitoringRoomVideo: "/bg-vdos/scene-3-monitoring.mp4",
+  monitoringRoomFallbackVideo: `/bg-vdos/${encodeURIComponent("Facility Wide Shot → Zoom Into Retro PC Screen.mp4")}`,
+  /**
+   * Drop your generated Scene 2 video (night radio telescope observatory dish
+   * aimed at stars, light mist, quiet cold atmosphere) at:
+   *   public/bg-vdos/scene-2-observatory.mp4
+   * Falls back to atmospheric procedural starfield + dish radar if not present yet.
+   */
+  observatoryVideo: "/bg-vdos/scene-2-observatory.mp4",
+} as const;
+
 export const PROJECT_META = {
-  mark: "2126 // ARCHIVE",
+  mark: "STATION 09 · 2026 ↔ 2126",
   title: "A MESSAGE FROM 2126",
-  classification: "SPECULATIVE ARCHIVAL TRANSMISSION · FICTIONAL RECORD",
-  landingPrompt: "BEGIN TRANSMISSION",
+  classification: "PUBLIC SIGNAL PORTAL · STATION NINE OBSERVATORY (2026)",
+  landingPrompt: "INITIALIZE LINK",
   landingSubtext:
-    "Carrier signal logged at Station Nine. Select playback mode to initialize archive stream.",
-  signalFrequency: "1420.405 MHz // BAND-IV",
+    "Anomalous narrow-band carrier intercepted in 2026 with a 2126 synchronization header. Portal open for public inspection.",
+  signalFrequency: "1420.405 MHz · BAND-IV",
   boot: {
     wordmark: "2126",
-    headline: "A Message From 2126, Classified Archive",
-    subline: "Station Nine Terminal · Band-IV (1420.405 MHz)",
+    headline: "Station Nine Deep-Array Terminal · Year 2026",
+    subline: "Incoming Carrier Lock · Timestamp Origin: 2126 (+100 YRS)",
     footer:
-      "Fictional Speculative Archive (c) 2026 — A Message From 2126. Station Nine Record.",
+      "Public Communication Portal (c) 2026 — A Message From 2126 · Station Nine.",
     glitchSfx: "/sound%20effects/kave_msri-glitch-sfx-312910.mp3",
     stages: {
-      init: "INITIALIZING STATION NINE TERMINAL",
-      fonts: "SYNCING ARCHIVE TYPOGRAPHY",
-      poster: "BUFFERING LIGHT-BOX SEQUENCE",
-      frames: "DECODING FRAME SEQUENCE",
-      subtitles: "DECODING PROLOGUE SUBTITLES",
-      audio: "VERIFYING 5-CHANNEL AUDIO MATRIX",
-      ready: "CARRIER LOCKED · READY",
+      init: "BOOTING STATION 09 CRT TERMINAL",
+      fonts: "CALIBRATING PHOSPHOR MATRIX",
+      poster: "LOCKING 1420.405 MHz CARRIER",
+      frames: "SYNCING +100 YR PHASE OFFSET",
+      subtitles: "DECODING HEADER TIMESTAMP",
+      audio: "ARMING MONITORING DESK AUDIO",
+      ready: "SIGNAL LOCKED · PULLING BACK",
     },
   },
 } as const;
