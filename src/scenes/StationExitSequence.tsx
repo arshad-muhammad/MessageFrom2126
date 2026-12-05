@@ -577,26 +577,20 @@ export function StationExitSequence({
         transition: "opacity 0.35s ease",
       }}
     >
-      {/* Section 1: Clear 100vh Arrival Explaining What This Section Is */}
-      <section className="ex-intro" aria-label="2026 Implementation Overview">
-        <button
-          type="button"
-          className="ex-intro-back"
-          onClick={() => {
-            setExitingBack(true);
-            window.setTimeout(onReenterArchive, 320);
-          }}
-        >
-          ← Back to gallery
-        </button>
-        <span className="ex-lbl ex-intro-kicker">2026 Implementation</span>
-        <h1 className="ex-intro-title">What we can build starting in 2026</h1>
-        <p className="ex-intro-desc">
-          Everything preserved in the 2126 archive points back to three practical
-          engineering and civic shifts we can begin this year.
-        </p>
-        <span className="ex-intro-scroll">Scroll to explore ↓</span>
-      </section>
+      {/* Fixed minimal back to gallery link */}
+      <button
+        type="button"
+        className="ex-intro-back"
+        onClick={() => {
+          setExitingBack(true);
+          window.setTimeout(onReenterArchive, 320);
+        }}
+      >
+        ← Back to gallery
+      </button>
+
+      {/* Section 1: 66,000-Dot Woman Introducing How 2026 Implements These Discoveries */}
+      <EnvoyClosingSection variant="bridge" visitorName={visitorName} />
 
       {/* Section 2: Prologue */}
       <section ref={prologueRef} id="prologue" className="ex-prologue">

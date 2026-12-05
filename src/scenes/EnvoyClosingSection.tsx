@@ -13,10 +13,12 @@ import {
 
 interface EnvoyClosingSectionProps {
   visitorName?: string;
+  variant?: "bridge" | "closing";
 }
 
 export function EnvoyClosingSection({
   visitorName = "Researcher",
+  variant = "closing",
 }: EnvoyClosingSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -30,13 +32,19 @@ export function EnvoyClosingSection({
   const speechSessionRef = useRef(0);
   const spokeOnceRef = useRef(false);
 
-  const closingLines = useMemo(
-    () => [
-      `So now, ${visitorName}, you have seen every discovery we sent back across the century.`,
-      "Use what belongs to 2026: move computing to low-energy optical hardware, heal coastal oceans before touching the sky, and judge every civic project on a hundred-year ledger.",
-      "That is everything from us. Now go make a better world.",
-    ],
-    [visitorName]
+  const speechLines = useMemo(
+    () =>
+      variant === "bridge"
+        ? [
+            `Now, ${visitorName}, you have seen our sky discoveries and all the images sent back from 2126.`,
+            "With everything we preserved, here is what your generation can start building in 2026.",
+          ]
+        : [
+            `So now, ${visitorName}, you have seen every discovery we sent back across the century.`,
+            "Shift computing to optical hardware, restore the oceans before altering the sky, and measure every plan a hundred years forward.",
+            "That is everything from us. Now go make a better world.",
+          ],
+    [variant, visitorName]
   );
 
   const speakLine = useCallback(
@@ -74,7 +82,7 @@ export function EnvoyClosingSection({
     }
 
     const step = (idx: number) => {
-      if (speechSessionRef.current !== session || idx >= closingLines.length) {
+      if (speechSessionRef.current !== session || idx >= speechLines.length) {
         return;
       }
       if (idx === 1) {
@@ -85,16 +93,16 @@ export function EnvoyClosingSection({
           setGlitchActive(false);
         }, 200);
       }
-      speakLine(closingLines[idx], () => {
+      speakLine(speechLines[idx], () => {
         if (speechSessionRef.current !== session) return;
         window.setTimeout(() => step(idx + 1), 320);
       });
     };
 
     step(0);
-  }, [closingLines, speakLine]);
+  }, [speechLines, speakLine]);
 
-  // Observe when section enters viewport
+  // Observe when section enters or leaves viewport so speech never collides
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -103,6 +111,11 @@ export function EnvoyClosingSection({
         const visible = entries.some((e) => e.isIntersecting);
         if (visible) {
           setInView(true);
+        } else {
+          speechSessionRef.current += 1;
+          if (typeof window !== "undefined" && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
         }
       },
       { threshold: 0.35 }
@@ -162,8 +175,8 @@ export function EnvoyClosingSection({
       const h = container.clientHeight || window.innerHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      camera.position.set(0, 0.05, 5.2 / Math.max(0.65, Math.min(1, camera.aspect)));
-      camera.lookAt(0, 0.02, 0);
+      camera.position.set(0, -0.06, 5.75 / Math.max(0.65, Math.min(1, camera.aspect)));
+      camera.lookAt(0, -0.12, 0);
       camera.updateProjectionMatrix();
       uRingCenter.set(0, 0.05, 0);
     };
@@ -449,10 +462,22 @@ export function EnvoyClosingSection({
         glitchActive ? "ex-glitch-active" : ""
       }`}
     >
-      {/* Top transition gradient from deep slate Section 3 (#0f131b) -> pitch black */}
+      {/* Top transition gradient from deep slate Section 3 (#0f131b) in closing mode */}
+      {variant === "closing" && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-gradient-to-b from-[#0f131b] via-[#0f131b]/55 to-transparent"
+        />
+      )}
+
+      {/* Bottom seamless fade melting bust shoulders cleanly into next section */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-[#0f131b] to-transparent"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-56 bg-gradient-to-t ${
+          variant === "bridge"
+            ? "from-[#08090c] via-black/80 to-transparent"
+            : "from-black via-black/80 to-transparent"
+        }`}
       />
 
       {/* Three.js 66,000-Dot Envoy Canvas */}
@@ -493,7 +518,7 @@ export function EnvoyClosingSection({
               }}
               className="text-4xl font-semibold tracking-tight text-[#f0e5c8] sm:text-5xl"
             >
-              Until 2126
+              {variant === "bridge" ? "What Starts in 2026" : "Until 2126"}
             </h2>
           </div>
 
@@ -503,7 +528,9 @@ export function EnvoyClosingSection({
             }}
             className="text-right text-xl italic text-[#f0e5c8]/75 sm:text-2xl"
           >
-            Make a better world, {visitorName}.
+            {variant === "bridge"
+              ? "Scroll to continue ↓"
+              : `Make a better world, ${visitorName}.`}
           </p>
         </div>
 
@@ -511,8 +538,9 @@ export function EnvoyClosingSection({
           <p
             style={{
               fontFamily: "var(--font-opening-serif), Georgia, serif",
+              textShadow: "0 2px 18px rgba(0, 0, 0, 0.95)",
             }}
-            className="mx-auto max-w-2xl text-center text-lg leading-relaxed text-[#f0e5c8]/90 sm:text-2xl"
+            className="relative z-30 mx-auto max-w-2xl pb-4 text-center text-lg leading-relaxed text-[#f0e5c8]/95 sm:text-2xl"
           >
             “{captionText}”
           </p>

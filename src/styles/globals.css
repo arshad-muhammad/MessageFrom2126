@@ -81,14 +81,14 @@ body {
 .crt-viewport {
   background: radial-gradient(
     ellipse at 50% 48%,
-    #282aa3 0%,
-    #21238b 52%,
-    #16186a 84%,
-    #0c0e44 100%
+    #1a5e4d 0%,
+    #12473a 52%,
+    #0b2e26 84%,
+    #041410 100%
   );
   box-shadow:
-    inset 0 0 110px rgba(0, 0, 0, 0.62),
-    inset 0 0 28px rgba(10, 6, 4, 0.72);
+    inset 0 0 110px rgba(0, 0, 0, 0.64),
+    inset 0 0 28px rgba(3, 12, 10, 0.76);
 }
 
 .crt-scanlines {
