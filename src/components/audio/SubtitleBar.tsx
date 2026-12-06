@@ -18,9 +18,7 @@ export function SubtitleBar() {
     return null;
   }
 
-  const isCleanScene =
-    (pathname === "/" && activeChapterId === "opening") ||
-    pathname === "/chapters/02";
+  const isCleanScene = pathname === "/" && activeChapterId === "opening";
   // Keep subtitles hidden on pure minimalist scenes when audio is active; show cleanly when muted
   if (isCleanScene && audio.soundEnabled && !audio.autoplayBlocked) {
     return null;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useExperience } from "@/components/interface/ExperienceProvider";
 import { BootLoader } from "@/scenes/BootLoader";
 import { DiscoveryPreludeScene } from "@/scenes/DiscoveryPreludeScene";
@@ -18,6 +18,22 @@ export default function HomePage() {
   const [portalPhase, setPortalPhase] = useState<PortalPhase>("sequence");
   const [visitorName, setVisitorName] = useState("Researcher");
   const [discoveryAtEnd, setDiscoveryAtEnd] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("phase");
+    if (
+      requested === "sequence" ||
+      requested === "envoy" ||
+      requested === "prelude" ||
+      requested === "discovery" ||
+      requested === "archive"
+    ) {
+      completeBoot();
+      setPortalPhase(requested);
+    }
+  }, [completeBoot]);
 
   if (!isBootComplete) {
     return <BootLoader onComplete={completeBoot} />;

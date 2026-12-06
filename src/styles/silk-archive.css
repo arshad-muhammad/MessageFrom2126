@@ -503,6 +503,11 @@
     --w: 1px;
   }
 
+  .sa-section-head {
+    left: 18px;
+    top: 80px;
+  }
+
   .sa-hud {
     padding: 0 18px 20px;
     flex-wrap: wrap;
@@ -518,7 +523,7 @@
   }
 
   .sa-page-topbar-inner {
-    padding: 14px 18px;
+    padding: 78px 18px 14px;
   }
 
   .sa-page-wrap {

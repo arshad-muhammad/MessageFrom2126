@@ -5,8 +5,6 @@ import React from "react";
 import { PROJECT_META } from "@/lib/chapters";
 
 const DOCUMENT_ROUTES = new Set([
-  "/about",
-  "/discoveries",
   "/investigation",
   "/message",
 ]);

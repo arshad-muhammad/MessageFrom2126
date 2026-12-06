@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { prefersReducedMotion } from "@/animations/scroll";
+import { getAudioManager } from "@/lib/audio-manager";
 import {
   type ExportedInstance,
   SD_ASSETS,
@@ -348,6 +349,7 @@ export function SpaceDiscoveryScene({
     lfo: OscillatorNode;
     src: AudioBufferSourceNode;
   } | null>(null);
+  const unlockUnsubRef = useRef<(() => void) | null>(null);
 
   const smoothScrollTargetRef = useRef(0);
   const smoothScrollCurrentRef = useRef(0);
@@ -361,12 +363,10 @@ export function SpaceDiscoveryScene({
 
     try {
       if (next) {
+        const manager = getAudioManager();
         if (!windAudioRef.current) {
-          const Ctx =
-            window.AudioContext ||
-            (window as unknown as { webkitAudioContext: typeof AudioContext })
-              .webkitAudioContext;
-          const ctx = new Ctx();
+          const ctx = manager.getSharedAudioContext();
+          if (!ctx) return;
           const len = ctx.sampleRate * 4;
           const buf = ctx.createBuffer(1, len, ctx.sampleRate);
           const data = buf.getChannelData(0);
@@ -402,14 +402,24 @@ export function SpaceDiscoveryScene({
 
           windAudioRef.current = { ctx, gain, filter, lfo, src };
         }
-        const { ctx, gain } = windAudioRef.current;
-        if (ctx.state === "suspended") void ctx.resume();
-        gain.gain.cancelScheduledValues(ctx.currentTime);
-        gain.gain.setTargetAtTime(0.5, ctx.currentTime, 0.28);
-      } else if (windAudioRef.current) {
-        const { ctx, gain } = windAudioRef.current;
-        gain.gain.cancelScheduledValues(ctx.currentTime);
-        gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
+        const applyWindGain = () => {
+          if (!windAudioRef.current || !soundOnRef.current) return;
+          const { ctx, gain } = windAudioRef.current;
+          if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+          gain.gain.cancelScheduledValues(ctx.currentTime);
+          gain.gain.setTargetAtTime(0.5, ctx.currentTime, 0.28);
+        };
+        applyWindGain();
+        unlockUnsubRef.current?.();
+        unlockUnsubRef.current = manager.onUnlocked(applyWindGain);
+      } else {
+        unlockUnsubRef.current?.();
+        unlockUnsubRef.current = null;
+        if (windAudioRef.current) {
+          const { ctx, gain } = windAudioRef.current;
+          gain.gain.cancelScheduledValues(ctx.currentTime);
+          gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
+        }
       }
     } catch {
       // Ignore audio errors
@@ -2128,14 +2138,17 @@ export function SpaceDiscoveryScene({
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
+      unlockUnsubRef.current?.();
+      unlockUnsubRef.current = null;
       if (windAudioRef.current) {
         try {
           windAudioRef.current.src.stop();
           windAudioRef.current.lfo.stop();
-          void windAudioRef.current.ctx.close();
+          windAudioRef.current.gain.disconnect();
         } catch {
           // Ignore
         }
+        windAudioRef.current = null;
       }
     };
   }, []);
@@ -2187,7 +2200,7 @@ export function SpaceDiscoveryScene({
       {/* Minimal Section Heading */}
       {loaderDone && (
         <header
-          className={`pointer-events-none fixed left-7 top-6 z-20 transition-opacity duration-500 ${
+          className={`pointer-events-none fixed left-6 top-[80px] z-20 transition-opacity duration-500 md:left-7 md:top-6 ${
             fadingToArchive ? "opacity-0" : "opacity-100"
           }`}
         >

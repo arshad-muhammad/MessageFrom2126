@@ -556,6 +556,11 @@
     padding: 64px 20px 40px;
   }
 
+  .ex-intro-back {
+    top: 80px;
+    left: 20px;
+  }
+
   .ex-footer-team {
     text-align: left;
   }

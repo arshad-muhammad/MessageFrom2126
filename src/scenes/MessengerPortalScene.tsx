@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 import { prefersReducedMotion } from "@/animations/scroll";
+import { getAudioManager } from "@/lib/audio-manager";
 import "@/styles/messenger-portal.css";
 
 const GLB_URL =
@@ -426,18 +427,11 @@ function pickClearFemaleVoice(): SpeechSynthesisVoice | null {
 }
 
 /** Synthesizes a short, realistic analog radio static hiss burst (non-jarring). */
-function playAnalogStaticBurst(audioCtxRef: React.MutableRefObject<AudioContext | null>) {
+function playAnalogStaticBurst() {
   if (typeof window === "undefined") return;
   try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new Ctx();
-    }
-    const ctx = audioCtxRef.current;
-    if (ctx.state === "suspended") {
-      void ctx.resume();
-    }
+    const ctx = getAudioManager().getSharedAudioContext();
+    if (!ctx || ctx.state !== "running") return;
 
     const duration = 0.16;
     const bufferSize = Math.floor(ctx.sampleRate * duration);
@@ -478,7 +472,6 @@ export function MessengerPortalScene({
   onReplay,
 }: MessengerPortalSceneProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const [phase, setPhase] = useState<"loading" | "ready" | "scattering">("loading");
   const [progress, setProgress] = useState(0);
@@ -516,7 +509,7 @@ export function MessengerPortalScene({
     if (prefersReducedMotion()) return;
 
     if (withStatic && !voiceMuted) {
-      playAnalogStaticBurst(audioCtxRef);
+      playAnalogStaticBurst();
     }
 
     const tints = [
@@ -565,19 +558,18 @@ export function MessengerPortalScene({
         return;
       }
 
-      const synth = window.speechSynthesis;
-      const u = new SpeechSynthesisUtterance(text);
       const voice = pickClearFemaleVoice();
-      if (voice) u.voice = voice;
-      u.lang = voice?.lang || "en-US";
-      u.rate = 0.93;
-      u.pitch = 1.05;
-      u.volume = 1;
-      if (onDone) {
-        u.onend = onDone;
-        u.onerror = () => window.setTimeout(onDone, 2800);
-      }
-      synth.speak(u);
+      getAudioManager().speakUtterance({
+        text,
+        voice,
+        lang: voice?.lang || "en-US",
+        rate: 0.93,
+        pitch: 1.05,
+        volume: 1,
+        replayOnUnlock: true,
+        onEnd: onDone,
+        onError: onDone ? () => window.setTimeout(onDone, 2800) : undefined,
+      });
     },
     [voiceMuted]
   );
@@ -593,7 +585,6 @@ export function MessengerPortalScene({
 
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         const synth = window.speechSynthesis;
-        synth.cancel();
         const runAsk = () => speakSingleLine(askText);
         if (synth.getVoices().length === 0) {
           let fired = false;
@@ -616,8 +607,7 @@ export function MessengerPortalScene({
   const speakFullExplanation = useCallback(
     (lines: string[]) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      const synth = window.speechSynthesis;
-      synth.cancel();
+      getAudioManager().cancelAllSpeech();
       const sessionId = ++speechSessionRef.current;
 
       const step = (idx: number) => {
@@ -630,24 +620,24 @@ export function MessengerPortalScene({
 
         if (voiceMuted) return;
 
-        const u = new SpeechSynthesisUtterance(lines[idx]);
         const voice = pickClearFemaleVoice();
-        if (voice) u.voice = voice;
-        u.lang = voice?.lang || "en-US";
-        u.rate = 0.94;
-        u.pitch = 1.05;
-        u.volume = 1;
-
-        u.onend = () => {
-          if (sessionId !== speechSessionRef.current) return;
-          window.setTimeout(() => step(idx + 1), 280);
-        };
-        u.onerror = () => {
-          if (sessionId !== speechSessionRef.current) return;
-          window.setTimeout(() => step(idx + 1), 4000);
-        };
-
-        synth.speak(u);
+        getAudioManager().speakUtterance({
+          text: lines[idx],
+          voice,
+          lang: voice?.lang || "en-US",
+          rate: 0.94,
+          pitch: 1.05,
+          volume: 1,
+          replayOnUnlock: true,
+          onEnd: () => {
+            if (sessionId !== speechSessionRef.current) return;
+            window.setTimeout(() => step(idx + 1), 280);
+          },
+          onError: () => {
+            if (sessionId !== speechSessionRef.current) return;
+            window.setTimeout(() => step(idx + 1), 4000);
+          },
+        });
       };
 
       step(0);
@@ -669,12 +659,7 @@ export function MessengerPortalScene({
   useEffect(() => {
     return () => {
       speechSessionRef.current += 1;
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (audioCtxRef.current) {
-        void audioCtxRef.current.close().catch(() => {});
-      }
+      getAudioManager().cancelAllSpeech();
     };
   }, []);
 
@@ -1344,7 +1329,7 @@ export function MessengerPortalScene({
           if (typeof window !== "undefined" && "speechSynthesis" in window) {
             if (nextMuted) {
               speechSessionRef.current += 1;
-              window.speechSynthesis.cancel();
+              getAudioManager().cancelAllSpeech();
             } else if (visitorName) {
               speakFullExplanation(greetingLines);
             } else {
@@ -1401,9 +1386,7 @@ export function MessengerPortalScene({
           type="button"
           onClick={() => {
             speechSessionRef.current += 1;
-            if (typeof window !== "undefined" && "speechSynthesis" in window) {
-              window.speechSynthesis.cancel();
-            }
+            getAudioManager().cancelAllSpeech();
             onReplay();
           }}
           className="fixed bottom-7 left-7 z-20 cursor-pointer border-0 border-b border-[#f0e5c8]/35 bg-transparent pb-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f0e5c8]/75 transition-colors hover:border-[#f0e5c8] hover:text-[#f0e5c8]"
@@ -1419,14 +1402,12 @@ export function MessengerPortalScene({
           onClick={() => {
             if (phase === "scattering") return;
             speechSessionRef.current += 1;
-            if (typeof window !== "undefined" && "speechSynthesis" in window) {
-              window.speechSynthesis.cancel();
-            }
+            getAudioManager().cancelAllSpeech();
             if (prefersReducedMotion()) {
               onOpenArchive(visitorName);
               return;
             }
-            playAnalogStaticBurst(audioCtxRef);
+            playAnalogStaticBurst();
             scatterStartMsRef.current = performance.now();
             setPhase("scattering");
             window.setTimeout(() => {

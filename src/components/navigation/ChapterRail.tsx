@@ -11,7 +11,12 @@ export function ChapterRail() {
   const { hasEntered, activeChapterId, mode, jumpToChapter } =
     useExperience();
 
-  if (pathname === "/" || pathname === "/archive" || pathname === "/chapters/02") {
+  if (
+    pathname === "/" ||
+    pathname === "/archive" ||
+    pathname === "/discoveries" ||
+    pathname === "/about"
+  ) {
     return null;
   }
 
@@ -40,13 +45,7 @@ export function ChapterRail() {
                 el.scrollIntoView({ behavior: "smooth" });
                 return;
               }
-              if (chapter.id === "ch-01") {
-                router.push("/chapters/01");
-              } else if (chapter.id === "ch-02") {
-                router.push("/chapters/02");
-              } else if (chapter.id === "opening") {
-                router.push("/");
-              }
+              router.push("/");
             }}
             aria-current={isActive ? "step" : undefined}
             title={`${chapter.index} — ${chapter.title}`}

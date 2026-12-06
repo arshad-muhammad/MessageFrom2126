@@ -8,7 +8,12 @@ export function ModeSwitch() {
   const pathname = usePathname();
   const { mode, setMode } = useExperience();
 
-  if (pathname === "/" || pathname === "/archive" || pathname === "/chapters/02") {
+  if (
+    pathname === "/" ||
+    pathname === "/archive" ||
+    pathname === "/discoveries" ||
+    pathname === "/about"
+  ) {
     return null;
   }
 

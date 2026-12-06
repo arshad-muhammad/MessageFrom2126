@@ -406,11 +406,21 @@
   border-color: var(--color-paper);
 }
 
+@media (max-width: 860px) {
+  .messenger-logo {
+    top: 78px;
+  }
+
+  .messenger-voice-btn {
+    top: 80px;
+  }
+}
+
 @media (max-width: 700px) {
   .messenger-name,
   .messenger-tagline {
     font-size: 16px;
-    top: 72px;
+    top: 122px;
     transform: translate(0, 10px);
   }
 

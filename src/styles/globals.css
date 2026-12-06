@@ -448,6 +448,116 @@ body {
   pointer-events: none;
 }
 
+/* Compact floating liquid-glass navbar & favicon orb */
+.liquid-glass-nav {
+  background: rgba(10, 13, 15, 0.64);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 34px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -18px, 0) scale(0.94);
+  filter: blur(6px);
+  will-change: transform, opacity, filter;
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-glass-nav[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0px);
+}
+
+.liquid-glass-nav[data-visible="true"]:hover {
+  transform: translate3d(0, 1px, 0) scale(1.038);
+  background: rgba(10, 13, 15, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(130, 157, 136, 0.18),
+    0 18px 44px rgba(0, 0, 0, 0.56);
+}
+
+.liquid-glass-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(130, 157, 136, 0.24) 35%,
+    rgba(255, 255, 255, 0.06) 65%,
+    rgba(255, 255, 255, 0.26) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.liquid-nav-pill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: calc(100% - 2px);
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(130, 157, 136, 0.1) 60%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 4px 12px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.liquid-glass-orb {
+  background: radial-gradient(
+    130% 130% at 28% 22%,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(130, 157, 136, 0.12) 48%,
+    rgba(8, 10, 11, 0.45) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.liquid-glass-orb::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 10px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.35);
+  filter: blur(0.6px);
+  pointer-events: none;
+}
+
 /* Occasional full-viewport realistic transmission interference */
 @keyframes global-signal-jitter {
   0% {

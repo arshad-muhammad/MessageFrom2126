@@ -1,5 +1,6 @@
 "use client";
 
+import { getAudioManager } from "./audio-manager";
 import { CHAPTERS, PROJECT_META, SCENE_MEDIA } from "./chapters";
 import { getPreloadedFrames, setPreloadedFrames } from "./media-cache";
 import { parseWebVtt, type SubtitleCue } from "./subtitles";
@@ -20,7 +21,7 @@ export interface PreloadResult {
 }
 
 async function fetchBytes(url: string): Promise<Uint8Array> {
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url, { cache: "force-cache" });
   if (!response.ok) {
     throw new Error(`Failed to fetch ${url}: ${response.status}`);
   }
@@ -100,6 +101,7 @@ export async function runRealPreload(
       sfxBytes.byteOffset,
       sfxBytes.byteOffset + sfxBytes.byteLength
     ) as ArrayBuffer;
+    getAudioManager().primeGlitchAudio(glitchAudioBytes);
     verifiedAssets.push(`${PROJECT_META.boot.glitchSfx} (${sfxBytes.byteLength} B)`);
   } catch {
     // Non-fatal fallback

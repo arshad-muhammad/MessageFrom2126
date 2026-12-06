@@ -542,7 +542,7 @@ export function MonitoringScrollScene({
               targetProgressRef.current = 0.72;
               setStage("scroll");
             }}
-            className="fixed left-7 top-6 z-50 cursor-pointer border-0 border-b border-white/35 bg-transparent pb-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white hover:text-white"
+            className="fixed left-5 top-[80px] z-50 cursor-pointer border-0 border-b border-white/35 bg-transparent pb-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white hover:text-white md:left-7 md:top-6"
           >
             ← Back
           </button>

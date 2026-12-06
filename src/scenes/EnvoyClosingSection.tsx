@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { prefersReducedMotion } from "@/animations/scroll";
+import { getAudioManager } from "@/lib/audio-manager";
 import {
   ENVOY_BUST_FRAGMENT_SHADER,
   ENVOY_BUST_VERTEX_SHADER,
@@ -59,27 +60,25 @@ export function EnvoyClosingSection({
         return;
       }
 
-      const synth = window.speechSynthesis;
-      const utt = new SpeechSynthesisUtterance(line);
       const voice = pickEnvoyFemaleVoice();
-      if (voice) utt.voice = voice;
-      utt.rate = 0.96;
-      utt.pitch = 1.08;
-      utt.volume = 1;
-      if (onDone) {
-        utt.onend = () => onDone();
-        utt.onerror = () => onDone();
-      }
-      synth.speak(utt);
+      getAudioManager().speakUtterance({
+        text: line,
+        voice,
+        lang: voice?.lang || "en-US",
+        rate: 0.96,
+        pitch: 1.08,
+        volume: 1,
+        replayOnUnlock: true,
+        onEnd: onDone,
+        onError: onDone,
+      });
     },
     [voiceMuted]
   );
 
   const speakClosingSpeech = useCallback(() => {
     const session = ++speechSessionRef.current;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    getAudioManager().cancelAllSpeech();
 
     const step = (idx: number) => {
       if (speechSessionRef.current !== session || idx >= speechLines.length) {
@@ -113,9 +112,7 @@ export function EnvoyClosingSection({
           setInView(true);
         } else {
           speechSessionRef.current += 1;
-          if (typeof window !== "undefined" && "speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-          }
+          getAudioManager().cancelAllSpeech();
         }
       },
       { threshold: 0.35 }
@@ -141,9 +138,7 @@ export function EnvoyClosingSection({
     const sessionAtMount = speechSessionRef;
     return () => {
       sessionAtMount.current += 1;
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      getAudioManager().cancelAllSpeech();
     };
   }, []);
 
@@ -503,7 +498,7 @@ export function EnvoyClosingSection({
           }
         }}
         style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
-        className="absolute right-8 top-8 z-20 cursor-pointer border-0 border-b border-[#f0e5c8]/35 bg-transparent pb-0.5 text-[11px] uppercase tracking-[0.14em] text-[#f0e5c8]/70 transition-colors hover:border-[#f0e5c8] hover:text-[#f0e5c8]"
+        className="absolute right-5 top-[80px] z-20 cursor-pointer border-0 border-b border-[#f0e5c8]/35 bg-transparent pb-0.5 text-[11px] uppercase tracking-[0.14em] text-[#f0e5c8]/70 transition-colors hover:border-[#f0e5c8] hover:text-[#f0e5c8] md:right-8 md:top-8"
       >
         {voiceMuted ? "Voice Muted" : "Replay Voice"}
       </button>

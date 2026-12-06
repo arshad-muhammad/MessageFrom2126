@@ -92,6 +92,9 @@ class CentralAudioManager {
   private bootGlitchEl: HTMLAudioElement | null = null;
   private bootGestureArmed = false;
   private bootGestureOccurred = false;
+  private speechPrimed = false;
+  private unlockCallbacks = new Set<() => void>();
+  private pendingUnlockSpeech: (() => void) | null = null;
   private currentBeatText: string | null = null;
   private currentBeatHasSrc = false;
   private gestureHookAttached = false;
@@ -105,6 +108,14 @@ class CentralAudioManager {
   constructor() {
     if (typeof window !== "undefined") {
       this.hydratePreferences();
+      this.installGlobalUnlockListeners();
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.getVoices();
+        } catch {
+          // Ignore speech synthesis init errors
+        }
+      }
     }
   }
 
@@ -217,9 +228,164 @@ class CentralAudioManager {
       this.ctx = new AudioCtx();
     }
     if (this.ctx.state === "suspended") {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  public getSharedAudioContext(): AudioContext | null {
+    return this.ensureAudioContext();
+  }
+
+  public onUnlocked(cb: () => void): () => void {
+    if (this.ctx && this.ctx.state === "running") {
+      cb();
+      return () => {};
+    }
+    this.unlockCallbacks.add(cb);
+    return () => {
+      this.unlockCallbacks.delete(cb);
+    };
+  }
+
+  private primeSpeechSynthesisInGesture(): void {
+    if (this.speechPrimed || typeof window === "undefined") return;
+    if (!("speechSynthesis" in window)) {
+      this.speechPrimed = true;
+      return;
+    }
+    try {
+      const synth = window.speechSynthesis;
+      synth.getVoices();
+      if (!synth.speaking && !synth.pending) {
+        const silent = new SpeechSynthesisUtterance("");
+        silent.volume = 0;
+        synth.speak(silent);
+      }
+      this.speechPrimed = true;
+    } catch {
+      // Ignore blocked speech priming
+    }
+  }
+
+  private notifyUnlocked(): void {
+    const callbacks = Array.from(this.unlockCallbacks);
+    this.unlockCallbacks.clear();
+    for (const cb of callbacks) {
+      try {
+        cb();
+      } catch {
+        // Ignore subscriber errors
+      }
+    }
+    if (this.pendingUnlockSpeech) {
+      const replay = this.pendingUnlockSpeech;
+      this.pendingUnlockSpeech = null;
+      replay();
+    }
+  }
+
+  private installGlobalUnlockListeners(): void {
+    if (this.gestureHookAttached || typeof window === "undefined") return;
+    this.gestureHookAttached = true;
+
+    const handleGesture = () => {
+      this.bootGestureOccurred = true;
+      const ctx = this.ensureAudioContext();
+      this.primeSpeechSynthesisInGesture();
+
+      if (this.bootGlitchEl && this.bootGlitchEl.paused) {
+        const el = this.bootGlitchEl;
+        const wasMuted = el.muted;
+        el.muted = true;
+        void el
+          .play()
+          .then(() => {
+            el.pause();
+            el.currentTime = 0;
+            el.muted = wasMuted;
+          })
+          .catch(() => {
+            el.muted = wasMuted;
+          });
+      }
+
+      const finishUnlock = () => {
+        this.state.autoplayBlocked = false;
+        if (this.glitchRawBytes && !this.glitchAudioBuffer) {
+          void this.decodeGlitchBuffer();
+        }
+        if (
+          this.state.unlocked &&
+          this.state.soundEnabled &&
+          !this.ambienceOscA &&
+          !this.ambienceAudio
+        ) {
+          const chapter = getChapterById(this.state.activeChapterId);
+          this.startChapterAmbience(chapter.audio);
+        }
+        this.applyAllVolumes();
+        if (
+          this.state.isPlaying &&
+          this.currentBeatText &&
+          !this.currentBeatHasSrc &&
+          !window.speechSynthesis?.speaking
+        ) {
+          this.speakPlaceholder(this.currentBeatText);
+        }
+        this.notifyUnlocked();
+        this.emit();
+      };
+
+      if (ctx && ctx.state === "suspended") {
+        void ctx
+          .resume()
+          .then(() => {
+            if (ctx.state === "running") {
+              finishUnlock();
+            }
+          })
+          .catch(() => {});
+      } else {
+        finishUnlock();
+      }
+
+      if ((!ctx || ctx.state === "running") && this.speechPrimed) {
+        this.gestureHookAttached = false;
+        window.removeEventListener("pointerdown", handleGesture, true);
+        window.removeEventListener("keydown", handleGesture, true);
+        window.removeEventListener("touchend", handleGesture, true);
+        window.removeEventListener("click", handleGesture, true);
+      }
+    };
+
+    window.addEventListener("pointerdown", handleGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", handleGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("touchend", handleGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("click", handleGesture, {
+      capture: true,
+      passive: true,
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (
+        document.visibilityState === "visible" &&
+        this.state.soundEnabled &&
+        this.ctx &&
+        this.ctx.state === "suspended"
+      ) {
+        void this.ctx.resume().catch(() => {});
+      }
+    });
   }
 
   private effectiveVolume(channel: AudioChannelId): number {
@@ -280,45 +446,7 @@ class CentralAudioManager {
   }
 
   private attachAutoplayUnlockHook(): void {
-    if (this.gestureHookAttached || typeof window === "undefined") return;
-    this.gestureHookAttached = true;
-
-    const handleGesture = async () => {
-      if (!this.state.soundEnabled) return;
-
-      const ctx = this.ensureAudioContext();
-      if (ctx && ctx.state === "suspended") {
-        await ctx.resume().catch(() => {});
-      }
-
-      if (!ctx || ctx.state === "running") {
-        this.gestureHookAttached = false;
-        this.bootGestureOccurred = true;
-        window.removeEventListener("pointerdown", handleGesture);
-        window.removeEventListener("keydown", handleGesture);
-        window.removeEventListener("touchend", handleGesture);
-        this.state.autoplayBlocked = false;
-
-        if (!this.ambienceOscA && !this.ambienceAudio) {
-          const chapter = getChapterById(this.state.activeChapterId);
-          this.startChapterAmbience(chapter.audio);
-        }
-        this.applyAllVolumes();
-
-        if (
-          this.state.isPlaying &&
-          this.currentBeatText &&
-          !this.currentBeatHasSrc
-        ) {
-          this.speakPlaceholder(this.currentBeatText);
-        }
-        this.emit();
-      }
-    };
-
-    window.addEventListener("pointerdown", handleGesture, { passive: true });
-    window.addEventListener("keydown", handleGesture, { passive: true });
-    window.addEventListener("touchend", handleGesture, { passive: true });
+    this.installGlobalUnlockListeners();
   }
 
   public async playStoryBeat(beat: {
@@ -356,6 +484,7 @@ class CentralAudioManager {
   }
 
   private cancelSpeech(): void {
+    this.pendingUnlockSpeech = null;
     if (this.speechDelayTimerId !== null && typeof window !== "undefined") {
       window.clearTimeout(this.speechDelayTimerId);
       this.speechDelayTimerId = null;
@@ -367,6 +496,93 @@ class CentralAudioManager {
       } catch {
         // Ignore speech synthesis errors
       }
+    }
+  }
+
+  public cancelAllSpeech(): void {
+    this.cancelSpeech();
+  }
+
+  public speakUtterance(options: {
+    text: string;
+    voice?: SpeechSynthesisVoice | null;
+    lang?: string;
+    rate?: number;
+    pitch?: number;
+    volume?: number;
+    onBoundary?: (charIndex: number, charLength: number) => void;
+    onEnd?: () => void;
+    onError?: () => void;
+    replayOnUnlock?: boolean;
+  }): void {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      options.onError?.();
+      return;
+    }
+
+    const synth = window.speechSynthesis;
+    const needsCancelDelay = synth.speaking || synth.pending;
+
+    this.cancelSpeech();
+
+    const runSpeak = () => {
+      try {
+        if (synth.paused) {
+          synth.resume();
+        }
+        const utterance = new SpeechSynthesisUtterance(options.text);
+        if (options.voice) utterance.voice = options.voice;
+        if (options.lang) utterance.lang = options.lang;
+        utterance.rate = options.rate ?? 0.94;
+        utterance.pitch = options.pitch ?? 1;
+        utterance.volume = options.volume ?? 1;
+
+        utterance.onboundary = (ev) => {
+          if (this.activeUtterance === utterance && typeof ev.charIndex === "number") {
+            options.onBoundary?.(ev.charIndex, ev.charLength ?? 1);
+          }
+        };
+
+        utterance.onend = () => {
+          if (this.activeUtterance === utterance) {
+            this.activeUtterance = null;
+          }
+          options.onEnd?.();
+        };
+
+        utterance.onerror = (ev) => {
+          if (this.activeUtterance === utterance) {
+            this.activeUtterance = null;
+          }
+          const errCode = (ev as SpeechSynthesisErrorEvent | undefined)?.error;
+          if (
+            options.replayOnUnlock &&
+            (errCode === "not-allowed" || !this.bootGestureOccurred)
+          ) {
+            this.pendingUnlockSpeech = () => {
+              this.speakUtterance({ ...options, replayOnUnlock: false });
+            };
+            this.installGlobalUnlockListeners();
+            return;
+          }
+          options.onError?.();
+        };
+
+        this.activeUtterance = utterance;
+        synth.speak(utterance);
+      } catch {
+        options.onError?.();
+      }
+    };
+
+    if (needsCancelDelay) {
+      // Short delay after cancel() avoids Chromium silently dropping the new utterance
+      this.speechDelayTimerId = window.setTimeout(() => {
+        this.speechDelayTimerId = null;
+        runSpeak();
+      }, 65);
+    } else {
+      runSpeak();
     }
   }
 
@@ -425,7 +641,8 @@ class CentralAudioManager {
   public primeGlitchAudio(bytes?: ArrayBuffer): void {
     if (!bytes) return;
     this.glitchRawBytes = bytes;
-    if (this.ctx) {
+    const ctx = this.ensureAudioContext();
+    if (ctx) {
       void this.decodeGlitchBuffer();
     }
   }
@@ -473,6 +690,7 @@ class CentralAudioManager {
           if (eagerCtx.state === "running") {
             this.bootGestureOccurred = true;
             void this.decodeGlitchBuffer();
+            this.notifyUnlocked();
           }
         })
         .catch(() => {});
@@ -480,31 +698,7 @@ class CentralAudioManager {
 
     if (this.bootGestureArmed) return;
     this.bootGestureArmed = true;
-
-    const unlockOnBoot = () => {
-      window.removeEventListener("pointerdown", unlockOnBoot);
-      window.removeEventListener("keydown", unlockOnBoot);
-      window.removeEventListener("touchend", unlockOnBoot);
-      if (this.bootGlitchEl) {
-        const el = this.bootGlitchEl;
-        el.muted = true;
-        void el
-          .play()
-          .then(() => {
-            el.pause();
-            el.currentTime = 0;
-            el.muted = false;
-          })
-          .catch(() => {
-            el.muted = false;
-          });
-      }
-      void this.unlockFromUserGesture();
-    };
-
-    window.addEventListener("pointerdown", unlockOnBoot, { passive: true });
-    window.addEventListener("keydown", unlockOnBoot, { passive: true });
-    window.addEventListener("touchend", unlockOnBoot, { passive: true });
+    this.installGlobalUnlockListeners();
   }
 
   public async playBootGlitchSfx(): Promise<void> {

@@ -27,7 +27,13 @@ export function AudioController() {
   const audio = useAudioState();
   const [mixerOpen, setMixerOpen] = useState(false);
 
-  if (!hasEntered || pathname === "/" || pathname === "/archive" || pathname === "/chapters/02") {
+  if (
+    !hasEntered ||
+    pathname === "/" ||
+    pathname === "/archive" ||
+    pathname === "/discoveries" ||
+    pathname === "/about"
+  ) {
     return null;
   }
 
