@@ -20,16 +20,16 @@ export interface ArchivePrint {
 }
 
 export const GALLERY_COMPLEMENT_IMAGES: string[] = [
-  "/gallery/images.jpg",
-  "/gallery/images (5).jpg",
-  "/gallery/images (6).jpg",
-  "/gallery/images (7).jpg",
-  "/gallery/images (8).jpg",
-  "/gallery/istockphoto-1587601513-612x612.jpg",
-  "/gallery/istockphoto-2094219697-612x612.jpg",
-  "/gallery/istockphoto-2229864128-612x612.jpg",
-  "/gallery/istockphoto-2234857452-612x612.jpg",
-  "/gallery/istockphoto-2270883008-612x612.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528727/message-from-2126/gallery/images.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528722/message-from-2126/gallery/images-5.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528723/message-from-2126/gallery/images-6.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528724/message-from-2126/gallery/images-7.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528726/message-from-2126/gallery/images-8.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528729/message-from-2126/gallery/istockphoto-1587601513-612x612.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528731/message-from-2126/gallery/istockphoto-2094219697-612x612.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528733/message-from-2126/gallery/istockphoto-2229864128-612x612.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528734/message-from-2126/gallery/istockphoto-2234857452-612x612.jpg",
+  "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528735/message-from-2126/gallery/istockphoto-2270883008-612x612.jpg",
 ];
 
 export const ARCHIVE_PRINTS: ArchivePrint[] = [
@@ -40,7 +40,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Radio Chronometry",
     year: "2126",
     category: "MESSAGE",
-    imageUrl: "/gallery/npj_space_Exploration_Homepage_Hero-6cbd659e40588b0fdb5ba432839cd8dc.jpg",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528736/message-from-2126/gallery/npj_space_exploration_homepage_hero-6cbd659e40588b0fdb5ba432839cd8dc.jpg",
     description:
       "Primary narrow-band transmission modulated onto the 21 cm neutral hydrogen transition across a one-century baseline.",
     methodology:
@@ -65,7 +65,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Integrated Photonics",
     year: "2041",
     category: "DISCOVERY",
-    imageUrl: "/gallery/artworks-000597784127-dsytq8-t500x500.jpg",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528717/message-from-2126/gallery/artworks-000597784127-dsytq8-t500x500.jpg",
     description:
       "Silicon-nitride and lithium-niobate optical waveguides executing dense matrix interference at room temperature with negligible thermal waste.",
     methodology:
@@ -90,7 +90,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Magnetic Confinement",
     year: "2039",
     category: "DISCOVERY",
-    imageUrl: "/gallery/futuristic-domed-city-under-a-protective-transparent-energy-shield-photo.jpg",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528718/message-from-2126/gallery/futuristic-domed-city-under-a-protective-transparent-energy-shield-photo.jpg",
     description:
       "Quasi-isodynamic modular stellarator geometry sustaining continuous deuterium-helium ignition via high-temperature superconducting magnets.",
     methodology:
@@ -115,7 +115,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Marine Biogeochemistry",
     year: "2074",
     category: "DISCOVERY",
-    imageUrl: "/gallery/images (1).jpg",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528719/message-from-2126/gallery/images-1.jpg",
     description:
       "Autonomous macroalgae uplift frames anchored in nutrient upwelling shelves, transferring mineralized carbon directly beneath the thermocline.",
     methodology:
@@ -140,7 +140,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Radio Interferometry",
     year: "2026",
     category: "STORY",
-    imageUrl: "/gallery/Michael-Lopez-Alegria-space-module-station-assembly-International-October-2000.webp",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528716/message-from-2126/gallery/michael-lopez-alegria-space-module-station-assembly-international-october-2000.webp",
     description:
       "Original spectral waterfall logged on October 14, 2026 when Dish 04 resolved a zero-parallax terrestrial carrier during deep-sky calibration.",
     methodology:
@@ -165,7 +165,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Optical Atomic Timekeeping",
     year: "2026",
     category: "STORY",
-    imageUrl: "/gallery/2ece58ce-5626-4c54-9514-8e1c33c847d8.avif",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528715/message-from-2126/gallery/2ece58ce-5626-4c54-9514-8e1c33c847d8.avif",
     description:
       "Preamble frame audit showing an embedded optical lattice timestamp reading October 14, 2126 alongside live local weather telemetry.",
     methodology:
@@ -190,7 +190,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Urban Climatology",
     year: "2088",
     category: "DISCOVERY",
-    imageUrl: "/gallery/images (2).jpg",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528720/message-from-2126/gallery/images-2.jpg",
     description:
       "Progressive unpaving of urban asphalt corridors paired with subterranean tube logistics and permeable flood-forest canopies.",
     methodology:
@@ -215,7 +215,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Off-World Metallurgy",
     year: "2095",
     category: "DISCOVERY",
-    imageUrl: "/gallery/images (3).jpg",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528721/message-from-2126/gallery/images-3.jpg",
     description:
       "Solar-concentrator sintering presses casting orbital structural trusses from raw lunar basalt to spare Earth's upper atmosphere.",
     methodology:
@@ -240,7 +240,7 @@ export const ARCHIVE_PRINTS: ArchivePrint[] = [
     discipline: "Long-Horizon Governance",
     year: "2062",
     category: "MESSAGE",
-    imageUrl: "/gallery/images (4).jpg",
+    imageUrl: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528721/message-from-2126/gallery/images-4.jpg",
     description:
       "Statutory accounting standard requiring public infrastructure to maintain positive soil, aquifer, and carbon solvency over a 100-year horizon.",
     methodology:

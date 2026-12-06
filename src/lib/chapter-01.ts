@@ -108,7 +108,7 @@ export const CH01_EVIDENCE_RECORDS: EvidenceRecord[] = [
     title: "Receiver 04 Sub-Level Dish Telemetry",
     timestamp: "2126.10.14 · 03:14:02 UTC",
     classification: "VERIFIED HARDWARE LOG",
-    image: "/placeholders/evidence/ev-01.svg",
+    image: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528737/message-from-2126/evidence/ev-01.svg",
     summary:
       "Structural elevation and pointing log showing Dish 04 locked at +14.2° during automated quiet-sky sweep prior to the anomaly.",
     telemetry: "AZ 218.4° · EL +14.2° · AMBIENT 2.7K",
@@ -119,7 +119,7 @@ export const CH01_EVIDENCE_RECORDS: EvidenceRecord[] = [
     title: "Band-IV Spectrum Spike (1420.405 MHz)",
     timestamp: "2126.10.14 · 03:17:09 UTC",
     classification: "SIGNAL CAPTURE",
-    image: "/placeholders/evidence/ev-02.svg",
+    image: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528739/message-from-2126/evidence/ev-02.svg",
     summary:
       "A 24.8 dB narrow-band carrier emerged inside the protected hydrogen line, modulated with structured pulse framing.",
     telemetry: "SNR +24.8 dB · BW 120 Hz · DRIFT 0.00",
@@ -130,7 +130,7 @@ export const CH01_EVIDENCE_RECORDS: EvidenceRecord[] = [
     title: "Terrestrial Return Triangulation",
     timestamp: "2126.10.14 · 03:18:44 UTC",
     classification: "ANOMALY REPORT",
-    image: "/placeholders/evidence/ev-03.svg",
+    image: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528741/message-from-2126/evidence/ev-03.svg",
     summary:
       "Interferometry across three dishes showed zero interstellar parallax. The phase front originated inside Earth's own orbital shell.",
     telemetry: "PARALLAX 0.000 mas · ORIGIN: EARTH",
@@ -141,7 +141,7 @@ export const CH01_EVIDENCE_RECORDS: EvidenceRecord[] = [
     title: "Quarantined Packet Header 0x2026A4",
     timestamp: "2126.10.14 · 03:19:11 UTC",
     classification: "CLASSIFIED // IMPOSSIBLE",
-    image: "/placeholders/evidence/ev-04.svg",
+    image: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528743/message-from-2126/evidence/ev-04.svg",
     summary:
       "Decoded header metadata dated the transmission to 2026—a full century before the facility existed—addressed backward and forward simultaneously.",
     telemetry: "EPOCH 2026-10-14 · FLAG: QUARANTINED",

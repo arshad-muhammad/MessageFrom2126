@@ -2184,6 +2184,28 @@ export function SpaceDiscoveryScene({
       {/* Fixed WebGL Canvas */}
       <div className="sd-canvas-wrap" ref={canvasHostRef} aria-hidden="true" />
 
+      {/* Minimal Section Heading */}
+      {loaderDone && (
+        <header
+          className={`pointer-events-none fixed left-7 top-6 z-20 transition-opacity duration-500 ${
+            fadingToArchive ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#141316]/60">
+            2126 · Living Earth
+          </p>
+          <h1
+            className="mt-1 font-display text-lg font-medium tracking-[-0.01em] text-[#141316]/90 sm:text-xl"
+            style={{
+              textShadow:
+                "0 0 22px rgba(238, 239, 242, 0.85), 0 0 10px rgba(238, 239, 242, 0.65)",
+            }}
+          >
+            Discoveries from 2126
+          </h1>
+        </header>
+      )}
+
       {/* Minimal Bottom-Left Back Control */}
       {onBack && (
         <button

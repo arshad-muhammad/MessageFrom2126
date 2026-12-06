@@ -37,7 +37,7 @@
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 50% 50%, #eeeff2 0%, #d8d7d3 72%);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .sd-loader-ring {
@@ -107,7 +107,7 @@
   align-items: center;
   gap: 0.9rem;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: transparent;
   border: none;
   padding: 0;
@@ -160,7 +160,7 @@
   text-transform: uppercase;
   color: var(--sd-ink);
   opacity: 0.85;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: opacity 0.2s ease;
 }
 
@@ -179,7 +179,7 @@
   border: none;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   pointer-events: auto;
 }
 
@@ -198,7 +198,7 @@
   align-items: center;
   justify-content: center;
   gap: 2.5px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   pointer-events: auto;
 }
 
@@ -258,7 +258,7 @@
   font-size: 3.4rem;
   font-weight: 300;
   letter-spacing: 0.04em;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   opacity: 0.85;
   transition: opacity 0.2s ease;
 }
@@ -278,7 +278,7 @@
   color: var(--sd-dark);
   border: none;
   font-size: 1rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 /* Scroll Prompt */
@@ -413,7 +413,7 @@
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   pointer-events: auto;
   transition:
     background-color 0.25s ease,

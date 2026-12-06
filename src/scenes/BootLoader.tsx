@@ -271,9 +271,9 @@ export function BootLoader({ onComplete }: BootLoaderProps) {
           </div>
 
           {/* Bottom Line */}
-          <p className="crt-phosphor relative z-10 text-center font-mono text-[10px] tracking-[0.06em] !text-[#D8C98A]/95 sm:text-xs">
+          <footer className="crt-phosphor relative z-10 text-center font-mono text-[10px] tracking-[0.06em] !text-[#D8C98A]/95 sm:text-xs">
             {PROJECT_META.boot.footer}
-          </p>
+          </footer>
 
           <div
             className="pointer-events-none absolute inset-0 z-20"

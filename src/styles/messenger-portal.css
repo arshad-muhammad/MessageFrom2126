@@ -23,15 +23,15 @@
 }
 
 .messenger-page[data-phase="loading"] {
-  cursor: crosshair;
+  cursor: var(--cursor-default);
 }
 
 .messenger-page[data-phase="ready"] {
-  cursor: none;
+  cursor: var(--cursor-default);
 }
 
 .messenger-page[data-phase="scattering"] {
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .messenger-page[data-phase="scattering"] .messenger-logo,
@@ -95,7 +95,7 @@
   transform: translate(-50%, 0);
   z-index: 12;
   width: min(92vw, 440px);
-  cursor: auto;
+  cursor: var(--cursor-default);
   animation: messenger-ask-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -155,7 +155,7 @@
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition:
     transform 0.18s ease,
     background-color 0.18s ease;
@@ -259,7 +259,7 @@
   text-decoration: none;
   top: 20px;
   left: clamp(20px, 4vw, 64px);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .messenger-page[data-phase="ready"] .messenger-logo {
@@ -364,7 +364,7 @@
   border-radius: 6px;
   border: none;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   box-shadow:
     0 0 0 1px var(--color-line),
     0 10px 24px -12px #0006;
@@ -390,7 +390,7 @@
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   opacity: 0;
   transition:
     opacity 0.6s ease 0.6s,

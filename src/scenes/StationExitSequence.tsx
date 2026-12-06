@@ -13,6 +13,7 @@ import {
   type Action2026Card,
   type SlatLayer,
 } from "@/lib/slat-renderer";
+import { PROJECT_META } from "@/lib/chapters";
 import { EnvoyClosingSection } from "@/scenes/EnvoyClosingSection";
 import "@/styles/station-exit.css";
 
@@ -805,6 +806,16 @@ export function StationExitSequence({
               &ldquo;We survived because enough people in 2026 treated a century ahead
               as neighbors in the next room.&rdquo;
             </p>
+
+            <div className="ex-footer-team">
+              <div className="ex-footer-team-label">Verified Team</div>
+              <div className="ex-footer-team-value">
+                {PROJECT_META.team.name}
+                <span className="ex-footer-team-id">
+                  ({PROJECT_META.team.id})
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="ex-footer-wordmark">A MESSAGE FROM 2126</div>

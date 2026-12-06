@@ -13,6 +13,7 @@ import { SubtitleBar } from "@/components/audio/SubtitleBar";
 import { ExperienceProvider } from "@/components/interface/ExperienceProvider";
 import { GlobalSignalGlitch } from "@/components/interface/GlobalSignalGlitch";
 import { ModeSwitch } from "@/components/interface/ModeSwitch";
+import { SiteFooter } from "@/components/interface/SiteFooter";
 import { TopBar } from "@/components/interface/TopBar";
 import { ChapterRail } from "@/components/navigation/ChapterRail";
 import "@/styles/globals.css";
@@ -86,6 +87,7 @@ export default function RootLayout({
           <TopBar />
           <ChapterRail />
           <main>{children}</main>
+          <SiteFooter />
           <SubtitleBar />
           <AudioController />
           <ModeSwitch />

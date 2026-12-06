@@ -83,6 +83,11 @@ export const PROJECT_META = {
   mark: "STATION 09 · 2026 ↔ 2126",
   title: "A MESSAGE FROM 2126",
   classification: "PUBLIC SIGNAL PORTAL · STATION NINE OBSERVATORY (2026)",
+  team: {
+    name: "FlareX",
+    id: "TEAM-26-0042",
+    display: "FlareX (TEAM-26-0042)",
+  },
   landingPrompt: "INITIALIZE LINK",
   landingSubtext:
     "Anomalous narrow-band carrier intercepted in 2026 with a 2126 synchronization header. Portal open for public inspection.",
@@ -92,7 +97,7 @@ export const PROJECT_META = {
     headline: "Station Nine Deep-Array Terminal · Year 2026",
     subline: "Incoming Carrier Lock · Timestamp Origin: 2126 (+100 YRS)",
     footer:
-      "Public Communication Portal (c) 2026 — A Message From 2126 · Station Nine.",
+      "Public Communication Portal (c) 2026 — A Message From 2126 · Station Nine · Verified Team: FlareX (TEAM-26-0042)",
     glitchSfx: "/sound%20effects/kave_msri-glitch-sfx-312910.mp3",
     stages: {
       init: "BOOTING STATION 09 CRT TERMINAL",
@@ -120,7 +125,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "Low-orbit horizon, urban stillness, and the first anomalous narrow-band carrier.",
     anchorId: "scene-opening",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
       videoDesktop: "/bg-vdos/motionsites-background-0acaacf2.mp4",
     },
     audio: {
@@ -151,7 +156,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "Inside the 2126 research facility where an impossible retrospective signal was logged.",
     anchorId: "scene-ch-01",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
       videoDesktop: `/bg-vdos/${encodeURIComponent("Facility Wide Shot → Zoom Into Retro PC Screen.mp4")}`,
     },
     audio: {
@@ -179,7 +184,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "Inspect raw carrier fragments and compare corrupted headers with recovered syntax.",
     anchorId: "scene-ch-02",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
     },
     audio: {
       ambience: {
@@ -204,7 +209,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "An intimate, unhurried verbatim transcript recovered from the primary carrier.",
     anchorId: "scene-ch-03",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
     },
     audio: {
       transmission: {
@@ -226,7 +231,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "Five enterable archive domains: Humanity, Intelligence, Beyond Earth, Our Planet, Civilization.",
     anchorId: "scene-ch-04",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
     },
     audio: {
       ambience: {
@@ -248,7 +253,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "Two surviving archival records diverge on what happened during the middle decades.",
     anchorId: "scene-ch-05",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
     },
     audio: {
       ambience: {
@@ -270,7 +275,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "Classified logs and structural gaps reveal the mystery belongs to the visitor's own century.",
     anchorId: "scene-ch-06",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
     },
     audio: {
       ambience: {
@@ -292,7 +297,7 @@ export const CHAPTERS: ChapterConfig[] = [
       "A single open return channel to 2126. What would you send forward?",
     anchorId: "scene-ch-07",
     media: {
-      poster: "/placeholders/posters/earth-orbit.svg",
+      poster: "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto/v1796528744/message-from-2126/posters/earth-orbit.svg",
     },
     audio: {
       ambience: {

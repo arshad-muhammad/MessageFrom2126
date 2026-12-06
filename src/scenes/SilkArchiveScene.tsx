@@ -187,6 +187,7 @@ export function SilkArchiveScene({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const flyerRef = useRef<HTMLDivElement>(null);
   const pageArtRef = useRef<HTMLDivElement>(null);
+  const pageScrollRef = useRef<HTMLElement>(null);
   const exitTriggeredRef = useRef(false);
   const startAtEndRef = useRef(false);
 
@@ -230,6 +231,7 @@ export function SilkArchiveScene({
       setDetailReady(false);
       setViewMode("print");
       setHoveredPrint(null);
+      pageScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
 
       window.setTimeout(() => {
         setDetailReady(true);
@@ -780,13 +782,22 @@ export function SilkArchiveScene({
         </div>
       )}
 
+      {/* Minimal Museum Header */}
+      <header
+        className="sa-section-head"
+        data-hidden={viewMode !== "gallery" || exitingToStation}
+      >
+        <span className="sa-section-kicker">2126 Visual Archive</span>
+        <h1 className="sa-section-title">Images from 2126</h1>
+      </header>
+
       {/* Minimal Museum HUD */}
       <div className="sa-hud" data-hidden={viewMode !== "gallery" || exitingToStation}>
         <div className="sa-hud-left">
           <span className="sa-hud-index">
             0{activeCorridorPrint.id + 1} / 09 · {activeCorridorPrint.year}
           </span>
-          <h1 className="sa-hud-title">{activeCorridorPrint.title}</h1>
+          <h2 className="sa-hud-title">{activeCorridorPrint.title}</h2>
         </div>
 
         <div className="sa-hud-center">
@@ -832,12 +843,31 @@ export function SilkArchiveScene({
         </div>
       </div>
 
-      {/* Scientific Monograph Detail View */}
+      {/* Scientific Dossier Detail View */}
       {viewMode === "print" && (
-        <article className="sa-page" aria-label={selectedPrint.title}>
+        <article
+          ref={pageScrollRef}
+          className="sa-page"
+          aria-label={selectedPrint.title}
+        >
+          <div className="sa-page-topbar">
+            <div className="sa-page-topbar-inner">
+              <button
+                type="button"
+                className="sa-back-btn"
+                onClick={() => setViewMode("gallery")}
+              >
+                <span>← Back to gallery</span>
+              </button>
+              <span className="sa-topbar-meta">
+                PLATE 0{selectedPrint.id + 1} / 09 · {selectedPrint.year}
+              </span>
+            </div>
+          </div>
+
           <div className="sa-page-wrap">
             <div className="sa-page-left">
-              <div ref={pageArtRef}>
+              <div ref={pageArtRef} className="sa-page-art-frame">
                 <GalleryImageBox
                   imageUrl={selectedImageUrl}
                   alt={selectedPrint.title}
@@ -845,16 +875,8 @@ export function SilkArchiveScene({
                 />
               </div>
               <div className="sa-page-meta">
-                <span>
-                  0{selectedPrint.id + 1} / 09 · {selectedPrint.year}
-                </span>
-                <button
-                  type="button"
-                  className="sa-quiet-btn"
-                  onClick={() => setViewMode("gallery")}
-                >
-                  ← Back to gallery
-                </button>
+                <span>{selectedPrint.category}</span>
+                <span>STATION 09 ARCHIVE</span>
               </div>
             </div>
 
@@ -867,9 +889,13 @@ export function SilkArchiveScene({
                   "opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1)",
               }}
             >
-              <div className="sa-page-kicker">{selectedPrint.discipline}</div>
+              <div className="sa-page-kicker">
+                {selectedPrint.category} {"//"} {selectedPrint.discipline}
+              </div>
               <h1 className="sa-page-title">{selectedPrint.title}</h1>
-              <p className="sa-page-artist">{selectedPrint.artist}</p>
+              <p className="sa-page-artist">
+                {selectedPrint.artist} · {selectedPrint.year}
+              </p>
               <p className="sa-page-desc">{selectedPrint.description}</p>
 
               <div className="sa-sci-table">
@@ -882,7 +908,7 @@ export function SilkArchiveScene({
               </div>
 
               <div className="sa-study-section">
-                <h2 className="sa-study-heading">Method & Record</h2>
+                <h2 className="sa-study-heading">&gt; Method &amp; Record</h2>
                 <p className="sa-study-body">{selectedPrint.methodology}</p>
                 {selectedPrint.fullText.map((para, i) => (
                   <p key={i} className="sa-study-body">
@@ -893,14 +919,28 @@ export function SilkArchiveScene({
 
               <div className="sa-epoch-lines">
                 <div>
-                  <span className="sa-mono" style={{ fontSize: "11px", opacity: 0.55 }}>
-                    2026 —{" "}
+                  <span
+                    className="sa-mono"
+                    style={{
+                      fontSize: "10px",
+                      letterSpacing: "0.14em",
+                      color: "var(--ink-60)",
+                    }}
+                  >
+                    2026 BASELINE —{" "}
                   </span>
                   {selectedPrint.baseline2026}
                 </div>
                 <div>
-                  <span className="sa-mono" style={{ fontSize: "11px", color: "var(--accent)" }}>
-                    2126 —{" "}
+                  <span
+                    className="sa-mono"
+                    style={{
+                      fontSize: "10px",
+                      letterSpacing: "0.14em",
+                      color: "var(--accent)",
+                    }}
+                  >
+                    2126 REALITY —{" "}
                   </span>
                   {selectedPrint.reality2126}
                 </div>
@@ -909,59 +949,63 @@ export function SilkArchiveScene({
           </div>
 
           <div className="sa-band">
-            <div className="sa-band-head-row">
-              <h2 className="sa-band-head">More in the archive</h2>
-              <button
-                type="button"
-                className="sa-quiet-btn"
-                onClick={triggerExitToStation}
-              >
-                Continue to 2026 →
-              </button>
-            </div>
-            <div className="sa-band-row">
-              {relatedPrints.map((rel) => (
+            <div className="sa-band-inner">
+              <div className="sa-band-head-row">
+                <h2 className="sa-band-head">&gt; More in the archive</h2>
                 <button
-                  key={rel.id}
                   type="button"
-                  className="sa-card"
-                  onClick={(e) =>
-                    openPrintDossier(
-                      rel,
-                      e.currentTarget
-                        .querySelector(".sa-card-img")
-                        ?.getBoundingClientRect()
-                    )
-                  }
+                  className="sa-back-btn"
+                  onClick={triggerExitToStation}
                 >
-                  <GalleryImageBox
-                    imageUrl={rel.imageUrl}
-                    alt={rel.title}
-                    className="sa-card-img"
-                  />
-                  <div
-                    className="sa-cond"
-                    style={{
-                      fontSize: "17px",
-                      marginTop: "10px",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    {rel.title}
-                  </div>
-                  <div
-                    className="sa-serif"
-                    style={{
-                      fontStyle: "italic",
-                      fontSize: "13px",
-                      opacity: 0.6,
-                      marginTop: "2px",
-                    }}
-                  >
-                    {rel.year}
-                  </div>
+                  Continue to 2026 →
                 </button>
-              ))}
+              </div>
+              <div className="sa-band-row">
+                {relatedPrints.map((rel) => (
+                  <button
+                    key={rel.id}
+                    type="button"
+                    className="sa-card"
+                    onClick={(e) =>
+                      openPrintDossier(
+                        rel,
+                        e.currentTarget
+                          .querySelector(".sa-card-img")
+                          ?.getBoundingClientRect()
+                      )
+                    }
+                  >
+                    <GalleryImageBox
+                      imageUrl={rel.imageUrl}
+                      alt={rel.title}
+                      className="sa-card-img"
+                    />
+                    <div
+                      className="sa-cond"
+                      style={{
+                        fontSize: "15px",
+                        fontWeight: 500,
+                        marginTop: "10px",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.02em",
+                      }}
+                    >
+                      {rel.title}
+                    </div>
+                    <div
+                      className="sa-mono"
+                      style={{
+                        fontSize: "10px",
+                        letterSpacing: "0.14em",
+                        color: "var(--accent)",
+                        marginTop: "4px",
+                      }}
+                    >
+                      {rel.year} · {rel.category}
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </article>

@@ -1,12 +1,12 @@
 export const SD_ASSETS = {
   skyTex:
-    "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095523_42e38021-e282-4bb1-9303-f7ee82c85b4a.png&w=1536&q=85",
+    "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto,w_1536,c_limit/v1796528750/message-from-2126/space-discovery/skyTex.png",
   moonTex:
-    "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095521_f376c2d9-751b-4b1a-a09d-8c84ee677b5f.png&w=2048&q=85",
+    "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto,w_2048,c_limit/v1796528752/message-from-2126/space-discovery/moonTex.png",
   dawnTex:
-    "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095524_28275d06-1b89-4b33-b2a0-6b9ffaf2b33b.png&w=1080&q=85",
+    "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto,w_1080,c_limit/v1796528753/message-from-2126/space-discovery/dawnTex.png",
   crystalTex:
-    "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095527_80891eb5-dcaa-4e09-8837-1085b8aca7af.png&w=1024&q=85",
+    "https://res.cloudinary.com/lh5orvxy/image/upload/f_auto,q_auto,w_1024,c_limit/v1796528755/message-from-2126/space-discovery/crystalTex.png",
   gooseVortex:
     "https://cdn.jsdelivr.net/gh/MahumSamar/sky-creatures-models@v1/goose-vortex.glb",
   gooseLow:
